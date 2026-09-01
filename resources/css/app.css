@@ -1,0 +1,313 @@
+@import 'tailwindcss';
+
+@source "../views";
+@source "../js";
+@source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php";
+@source "../../app";
+
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+    /* ── Rojo Ladrillo Suave / Cálido — Principal: títulos, encabezados, CTAs ── */
+    --color-vm-red:       #A8423E;   /* Rojo Ladrillo Suave — principal institucional */
+    --color-vm-red-dark:  #8B3330;   /* Rojo Ladrillo Profundo — hover oscuro de botones */
+    --color-vm-red-light: #F9EBEA;   /* Fondo suave cálido — badges, tags sutiles */
+    --color-vm-red-mid:   #C85A55;   /* Rojo Acento Claro — hover y CTAs secundarios */
+
+    /* ── Azul Pizarra Profundo — Hero, Footer, Topbar, Navbar, Contrastes ── */
+    --color-vm-blue:       #1E3148;  /* Azul Pizarra Profundo — tono base oscuro */
+    --color-vm-blue-dark:  #142233;  /* Azul Pizarra Sombra — hover oscuro y fondos profundos */
+    --color-vm-blue-light: #EAEFF4;  /* Gris Claro de Transición — separadores, bordes y fondos */
+
+    /* ── Azul Pizarra / Blanco Hueso / Crema Institucional ── */
+    --color-vm-navy:  #1E3148;       /* Slate / Navy institucional alineado */
+    --color-vm-white: #FAFAFA;       /* Blanco Hueso / Nieve */
+    --color-vm-cream: #FBF7F2;       /* Crema muy suave institucional para fondos */
+}
+
+/* ── UTILIDADES DIRECTAS Y GRADIENTES INSTITUCIONALES (Azul Pizarra & Rojo Ladrillo) ── */
+.bg-vm-blue       { background-color: #1E3148 !important; }
+.bg-vm-blue-dark  { background-color: #142233 !important; }
+.bg-vm-blue-light { background-color: #EAEFF4 !important; }
+.bg-vm-navy       { background-color: #1E3148 !important; }
+.bg-vm-red        { background-color: #A8423E !important; }
+.bg-vm-red-dark   { background-color: #8B3330 !important; }
+.bg-vm-red-mid    { background-color: #C85A55 !important; }
+.bg-vm-red-light  { background-color: #F9EBEA !important; }
+.bg-vm-cream      { background-color: #FBF7F2 !important; }
+
+.text-vm-blue      { color: #1E3148 !important; }
+.text-vm-blue-dark { color: #142233 !important; }
+.text-vm-navy      { color: #1E3148 !important; }
+.text-vm-red       { color: #A8423E !important; }
+.text-vm-red-dark  { color: #8B3330 !important; }
+.text-vm-red-mid   { color: #C85A55 !important; }
+.text-vm-cream     { color: #FBF7F2 !important; }
+
+.border-vm-cream   { border-color: #FBF7F2 !important; }
+.border-vm-blue      { border-color: #1E3148 !important; }
+.border-vm-blue-dark { border-color: #142233 !important; }
+.border-vm-navy      { border-color: #1E3148 !important; }
+.border-vm-red       { border-color: #A8423E !important; }
+.border-vm-red-dark  { border-color: #8B3330 !important; }
+.border-vm-red-mid   { border-color: #C85A55 !important; }
+
+
+
+
+body {
+    overflow-x: clip;
+}
+
+/* --- ANIMACIONES DE ENTRADA AL SCROLL (Intersection Observer) --- */
+.reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+
+.reveal-left {
+    opacity: 0;
+    transform: translateX(-30px);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+
+.reveal-right {
+    opacity: 0;
+    transform: translateX(30px);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+
+.reveal-scale {
+    opacity: 0;
+    transform: scale(0.94);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+
+.reveal.active,
+.reveal-left.active,
+.reveal-right.active,
+.reveal-scale.active {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+}
+
+/* Retardos de animación escalonados */
+.delay-100 { transition-delay: 100ms; }
+.delay-200 { transition-delay: 200ms; }
+.delay-300 { transition-delay: 300ms; }
+.delay-400 { transition-delay: 400ms; }
+.delay-500 { transition-delay: 500ms; }
+
+/* --- NAVBAR DINÁMICO & COMPACTO --- */
+#main-navbar {
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#main-navbar .nav-inner {
+    transition: height 0.3s cubic-bezier(0.16, 1, 0.3, 1), padding 0.3s ease;
+}
+
+.navbar-scrolled {
+    background-color: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(20px) !important;
+    border-color: rgba(226, 232, 240, 0.9) !important;
+    box-shadow: 0 10px 30px -5px rgba(0, 47, 108, 0.08), 0 4px 6px -2px rgba(0, 47, 108, 0.03) !important;
+}
+
+.navbar-compact .nav-inner {
+    height: 4rem !important; /* h-16 */
+}
+
+/* --- MARQUEE INFINITO (CSS PURO) --- */
+@keyframes marqueeScroll {
+    0% {
+        transform: translateX(0%);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+.animate-marquee {
+    display: flex;
+    width: max-content;
+    animation: marqueeScroll 25s linear infinite;
+    will-change: transform;
+}
+
+.animate-marquee:hover {
+    animation-play-state: paused;
+}
+
+/* --- MICRO-INTERACCIONES EN BOTONES & CTAS --- */
+.btn-premium,
+a[href*="admision"],
+a[href*="login"],
+.btn-cta {
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, background-color 0.2s ease !important;
+}
+
+.btn-premium:hover,
+a[href*="admision"]:hover,
+.btn-cta:hover {
+    transform: translateY(-2px);
+}
+
+/* --- SOPORTE PREFERS-REDUCED-MOTION --- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    #vm-preloader {
+        display: none !important;
+    }
+
+    .reveal,
+    .reveal-left,
+    .reveal-right,
+    .reveal-scale {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .animate-marquee {
+        animation: none !important;
+    }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   SISTEMA DE DISEÑO — TARJETA BLANCA CON SOMBRA SUAVE
+   Referencia: estilo Virtus Academy / cards con shadow difusa
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Acento Dorado (tercer color institucional) ── */
+.bg-vm-gold        { background-color: #C99A3B !important; }
+.bg-vm-gold-light  { background-color: #FBF3E2 !important; }
+.text-vm-gold      { color: #C99A3B !important; }
+.border-vm-gold    { border-color: #C99A3B !important; }
+
+body {
+    background-color: #FAFAFA;
+    background-image: radial-gradient(rgba(168, 66, 62, 0.035) 1px, transparent 1px);
+    background-size: 28px 28px;
+    overflow-x: clip;
+}
+
+/* ── vm-card: tarjeta blanca con sombra multicapa y borde refinado ── */
+.vm-card {
+    background-color: #ffffff;
+    border-radius: 1rem;
+    border: 1px solid rgba(168, 66, 62, 0.08);
+    box-shadow:
+        0 1px 3px  rgba(30, 49, 72, 0.03),
+        0 6px 16px -4px rgba(30, 49, 72, 0.06),
+        0 16px 32px -12px rgba(168, 66, 62, 0.06);
+    transition:
+        box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+        transform  0.28s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.2s ease;
+    will-change: transform, box-shadow;
+}
+
+.vm-card:hover {
+    box-shadow:
+        0 4px 12px rgba(30, 49, 72, 0.05),
+        0 16px 32px -8px rgba(30, 49, 72, 0.09),
+        0 28px 56px -14px rgba(168, 66, 62, 0.12);
+    transform: translateY(-3px);
+    border-color: rgba(168, 66, 62, 0.20);
+}
+
+/* Variante sin hover lift */
+.vm-card-flat {
+    background-color: #ffffff;
+    border-radius: 1rem;
+    border: 1px solid rgba(168, 66, 62, 0.08);
+    box-shadow:
+        0 1px 3px  rgba(30, 49, 72, 0.03),
+        0 6px 16px -6px rgba(30, 49, 72, 0.06);
+}
+
+/* ── vm-icon-badge: círculo de ícono pastel ── */
+.vm-icon-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1;
+    transition: transform 0.2s ease;
+}
+
+.vm-card:hover .vm-icon-badge,
+.vm-card-flat:hover .vm-icon-badge {
+    transform: scale(1.08);
+}
+
+/* Variantes de color de ícono */
+.vm-icon-red   { background-color: #F9EBEA; color: #A8423E; }
+.vm-icon-blue  { background-color: #E8EFF7; color: #1E3148; }
+.vm-icon-gold  { background-color: #FBF3E2; color: #C99A3B; }
+.vm-icon-green { background-color: #E6F5EE; color: #1A7A4A; }
+
+/* ── vm-section-title: encabezado de sección estandarizado ── */
+.vm-section-title {
+    color: #A8423E;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+}
+
+/* ── vm-section-label: etiqueta de categoría sobre el título ── */
+.vm-section-label {
+    display: inline-block;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: #A8423E;
+}
+
+/* ── vm-badge: badge dentro de una tarjeta ── */
+.vm-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    line-height: 1.6;
+    background-color: #F9EBEA;
+    color: #A8423E;
+}
+.vm-badge-blue  { background-color: #E8EFF7; color: #1E3148; }
+.vm-badge-gold  { background-color: #FBF3E2; color: #C99A3B; }
+.vm-badge-solid { background-color: #A8423E; color: #ffffff; }
+
+/* ── Línea divisora de sección con acento rojo ── */
+.vm-section-divider {
+    width: 40px;
+    height: 3px;
+    background-color: #A8423E;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+}
