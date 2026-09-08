@@ -31,43 +31,44 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // 1. ROLES Y USUARIOS
-        $superAdminRole = Role::create([
-            'name' => 'Super Administrador',
-            'slug' => 'super-admin',
-            'description' => 'Acceso total y configuración del sistema',
-        ]);
+        $superAdminRole = Role::firstOrCreate(
+            ['slug' => 'super-admin'],
+            ['name' => 'Super Administrador', 'description' => 'Acceso total y configuración del sistema']
+        );
 
-        $editorRole = Role::create([
-            'name' => 'Editor de Contenido',
-            'slug' => 'content-editor',
-            'description' => 'Gestión de noticias, eventos, docentes y galerías',
-        ]);
+        $editorRole = Role::firstOrCreate(
+            ['slug' => 'content-editor'],
+            ['name' => 'Editor de Contenido', 'description' => 'Gestión de noticias, eventos, docentes y galerías']
+        );
 
-        $coordinatorRole = Role::create([
-            'name' => 'Coordinador Académico',
-            'slug' => 'academic-coordinator',
-            'description' => 'Gestión de admisiones, cursos y talleres',
-        ]);
+        $coordinatorRole = Role::firstOrCreate(
+            ['slug' => 'academic-coordinator'],
+            ['name' => 'Coordinador Académico', 'description' => 'Gestión de admisiones, cursos y talleres']
+        );
 
-        $admin = User::create([
-            'role_id' => $superAdminRole->id,
-            'name' => 'Administrador Villa María',
-            'email' => 'admin@villamaria.edu.pe',
-            'password' => Hash::make('password'),
-            'avatar' => null,
-            'is_active' => true,
-            'email_verified_at' => now(),
-        ]);
+        $admin = User::firstOrCreate(
+            ['email' => 'admin@villamaria.edu.pe'],
+            [
+                'role_id' => $superAdminRole->id,
+                'name' => 'Administrador Villa María',
+                'password' => Hash::make('password'),
+                'avatar' => null,
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        );
 
-        User::create([
-            'role_id' => $editorRole->id,
-            'name' => 'Editor General',
-            'email' => 'editor@villamaria.edu.pe',
-            'password' => Hash::make('password'),
-            'avatar' => null,
-            'is_active' => true,
-            'email_verified_at' => now(),
-        ]);
+        User::firstOrCreate(
+            ['email' => 'editor@villamaria.edu.pe'],
+            [
+                'role_id' => $editorRole->id,
+                'name' => 'Editor General',
+                'password' => Hash::make('password'),
+                'avatar' => null,
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        );
 
         // 2. CONFIGURACIÓN DEL SITIO (site_settings)
         $settings = [
@@ -92,7 +93,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($settings as $setting) {
-            SiteSetting::create($setting);
+            SiteSetting::updateOrCreate(['key' => $setting['key']], $setting);
         }
 
         // 3. NIVELES EDUCATIVOS (education_levels)
@@ -164,7 +165,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($levels as $level) {
-            EducationLevel::create($level);
+            EducationLevel::firstOrCreate(['slug' => $level['slug']], $level);
         }
 
         // 4. DOCENTES Y DIRECTIVOS (teachers)
@@ -252,7 +253,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($teachers as $teacher) {
-            Teacher::create($teacher);
+            Teacher::updateOrCreate(['email' => $teacher['email']], $teacher);
         }
 
         // 5. HISTORIA Y TIMELINE (history_timelines)
@@ -295,7 +296,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($timelines as $timeline) {
-            HistoryTimeline::create($timeline);
+            HistoryTimeline::updateOrCreate(['year_label' => $timeline['year_label']], $timeline);
         }
 
         // 6. INFRAESTRUCTURA (facilities & facility_images)
@@ -364,14 +365,15 @@ class DatabaseSeeder extends Seeder
             $images = $facilityData['images'] ?? [];
             unset($facilityData['images']);
 
-            $facility = Facility::create($facilityData);
+            $facility = Facility::firstOrCreate(['slug' => $facilityData['slug']], $facilityData);
             foreach ($images as $index => $imgPath) {
-                FacilityImage::create([
-                    'facility_id' => $facility->id,
-                    'image_path' => $imgPath,
-                    'caption' => $facility->name . ' - Vista ' . ($index + 1),
-                    'order' => $index + 1,
-                ]);
+                FacilityImage::firstOrCreate(
+                    ['facility_id' => $facility->id, 'order' => $index + 1],
+                    [
+                        'image_path' => $imgPath,
+                        'caption' => $facility->name . ' - Vista ' . ($index + 1),
+                    ]
+                );
             }
         }
 
@@ -382,7 +384,7 @@ class DatabaseSeeder extends Seeder
                 'slug' => 'inauguracion-ano-academico-2026',
                 'event_date' => now()->addDays(10)->setTime(8, 30),
                 'location' => 'Patio Central de Honor - Sede Principal',
-                'category' => 'Institucional',
+                'category' => 'institucional',
                 'image' => 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=80',
                 'content' => 'Invitamos a toda la comunidad de padres de familia y estudiantes a la misa y acto de apertura del año escolar 2026.',
                 'is_featured' => true,
@@ -393,7 +395,7 @@ class DatabaseSeeder extends Seeder
                 'slug' => 'feria-steam-innovacion-2026',
                 'event_date' => now()->addDays(25)->setTime(9, 0),
                 'location' => 'Coliseo Polideportivo Villa María',
-                'category' => 'Académico',
+                'category' => 'academico',
                 'image' => 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&auto=format&fit=crop&q=80',
                 'content' => 'Exposición de proyectos de ciencia, prototipos de robótica y experimentos realizados por los alumnos de primaria y secundaria.',
                 'is_featured' => true,
@@ -404,7 +406,7 @@ class DatabaseSeeder extends Seeder
                 'slug' => 'dia-de-la-familia-2026',
                 'event_date' => now()->addDays(40)->setTime(10, 0),
                 'location' => 'Sede Campestre & Deportiva Chosica',
-                'category' => 'Cultural',
+                'category' => 'cultural',
                 'image' => 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=800&auto=format&fit=crop&q=80',
                 'content' => 'Una jornada llena de juegos, música, presentaciones artísticas, almuerzo campestre y actividades de integración familiar.',
                 'is_featured' => false,
@@ -415,7 +417,7 @@ class DatabaseSeeder extends Seeder
                 'slug' => 'olimpiadas-deportivas-2026',
                 'event_date' => now()->addDays(55)->setTime(8, 0),
                 'location' => 'Complejo Deportivo Principal',
-                'category' => 'Deportivo',
+                'category' => 'deportes',
                 'image' => 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&auto=format&fit=crop&q=80',
                 'content' => 'Competencias de atletismo, fútbol, vóley, básquetbol y natación con la participación de diversas delegaciones invitadas.',
                 'is_featured' => false,
@@ -424,7 +426,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($events as $event) {
-            Event::create($event);
+            Event::firstOrCreate(['slug' => $event['slug']], $event);
         }
 
         // 8. NOTICIAS (news)
@@ -432,7 +434,7 @@ class DatabaseSeeder extends Seeder
             [
                 'title' => 'Nuestros estudiantes obtienen el 1er puesto en el Torneo Nacional de Robótica',
                 'slug' => 'primer-puesto-torneo-nacional-robotica',
-                'category' => 'Logros',
+                'category' => 'institucional',
                 'image' => 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=800&auto=format&fit=crop&q=80',
                 'excerpt' => 'El equipo de robótica de secundaria se consagró campeón tras presentar un robot autónomo para rescate de emergencia.',
                 'content' => 'Con inmenso orgullo institucional compartimos la destacada participación de nuestros alumnos en el Torneo Nacional de Robótica Educativa. Tras meses de preparación en nuestros laboratorios STEAM, el equipo demostró alta competencia técnica, trabajo en equipo y creatividad resolutiva.',
@@ -443,7 +445,7 @@ class DatabaseSeeder extends Seeder
             [
                 'title' => 'Proceso de Admisiones 2026: Conoce nuestra propuesta educativa y agenda tu visita guiada',
                 'slug' => 'admisiones-2026-propuesta-educativa',
-                'category' => 'Admisiones',
+                'category' => 'comunicado',
                 'image' => 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=80',
                 'excerpt' => 'Abrimos vacantes para los niveles de Inicial (3, 4 y 5 años), Primaria y Secundaria para el período 2026.',
                 'content' => 'El Colegio Villa María inicia formalmente su convocatoria de postulaciones para nuevos estudiantes. Invitamos a las familias interesadas a conocer nuestro campus, propuesta pedagógica bilingüe y proyecto de valores concertando una entrevista informativa con el equipo de admisiones.',
@@ -454,7 +456,7 @@ class DatabaseSeeder extends Seeder
             [
                 'title' => 'Firma de convenio internacional de acreditación y certificación en idioma inglés',
                 'slug' => 'convenio-internacional-certificacion-ingles',
-                'category' => 'Académico',
+                'category' => 'academico',
                 'image' => 'https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=800&auto=format&fit=crop&q=80',
                 'excerpt' => 'Consolidamos nuestro programa bilingüe facilitando el acceso a certificaciones internacionales para todos los niveles.',
                 'content' => 'Como parte de nuestro plan de excelencia académica global, hemos renovado y ampliado el acuerdo institucional que permite a nuestros estudiantes rendir exámenes internacionales con preparación directa dentro de la malla curricular escolar.',
@@ -465,7 +467,7 @@ class DatabaseSeeder extends Seeder
             [
                 'title' => 'Delegación de estudiantes destaca en el Modelo de Naciones Unidas (MUN)',
                 'slug' => 'delegacion-estudiantes-destaca-mun',
-                'category' => 'Logros',
+                'category' => 'institucional',
                 'image' => 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=800&auto=format&fit=crop&q=80',
                 'excerpt' => 'Nuestros alumnos de 4° y 5° de secundaria obtuvieron reconocimientos a Mejor Delegación y Oratoria Destacada.',
                 'content' => 'Durante tres jornadas intensas de debate diplomático sobre problemáticas globales, los representantes de Villa María demostraron sólidos argumentos, elocuencia en inglés y español y capacidad de negociación constructiva.',
@@ -476,7 +478,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($newsItems as $news) {
-            News::create($news);
+            News::firstOrCreate(['slug' => $news['slug']], $news);
         }
 
         // 9. SEDES / CAMPUSES (campuses & campus_images)
@@ -517,14 +519,15 @@ class DatabaseSeeder extends Seeder
             $images = $campusData['images'] ?? [];
             unset($campusData['images']);
 
-            $campus = Campus::create($campusData);
+            $campus = Campus::firstOrCreate(['slug' => $campusData['slug']], $campusData);
             foreach ($images as $idx => $img) {
-                CampusImage::create([
-                    'campus_id' => $campus->id,
-                    'image_path' => $img,
-                    'caption' => $campus->name . ' - Fotografía ' . ($idx + 1),
-                    'order' => $idx + 1,
-                ]);
+                CampusImage::firstOrCreate(
+                    ['campus_id' => $campus->id, 'order' => $idx + 1],
+                    [
+                        'image_path' => $img,
+                        'caption' => $campus->name . ' - Fotografía ' . ($idx + 1),
+                    ]
+                );
             }
         }
 
@@ -593,7 +596,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($workshops as $workshop) {
-            Workshop::create($workshop);
+            Workshop::firstOrCreate(['slug' => $workshop['slug']], $workshop);
         }
 
         // 11. ACADEMIA VILLA MARÍA (academy_courses)
@@ -649,7 +652,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($courses as $course) {
-            AcademyCourse::create($course);
+            AcademyCourse::firstOrCreate(['slug' => $course['slug']], $course);
         }
 
         // 12. GALERÍAS MULTIMEDIA (media_galleries)
@@ -759,64 +762,82 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($galleries as $gallery) {
-            MediaGallery::create($gallery);
+            MediaGallery::firstOrCreate(
+                ['module' => $gallery['module'], 'title' => $gallery['title']],
+                $gallery
+            );
         }
 
         // 13. SOLICITUDES DE ADMISIÓN (admissions)
-        Admission::create([
-            'student_full_name' => 'Mateo Alejandro Torres Benavides',
-            'student_birth_date' => '2021-04-12',
-            'parent_name' => 'Luciana Benavides de Torres',
-            'email' => 'luciana.torres@gmail.com',
-            'phone' => '987654321',
-            'level_applying' => 'Inicial 5 años',
-            'current_school' => 'Nido Pequeños Genios',
-            'status' => 'en_revision',
-            'notes' => 'Familia solicitó visita presencial guiada para el mes de marzo.',
-        ]);
+        Admission::firstOrCreate(
+            ['email' => 'luciana.torres@gmail.com', 'student_full_name' => 'Mateo Alejandro Torres Benavides'],
+            [
+                'student_full_name' => 'Mateo Alejandro Torres Benavides',
+                'student_birth_date' => '2021-04-12',
+                'parent_name' => 'Luciana Benavides de Torres',
+                'email' => 'luciana.torres@gmail.com',
+                'phone' => '987654321',
+                'level_applying' => 'Inicial 5 años',
+                'current_school' => 'Nido Pequeños Genios',
+                'status' => 'en_revision',
+                'notes' => 'Familia solicitó visita presencial guiada para el mes de marzo.',
+            ]
+        );
 
-        Admission::create([
-            'student_full_name' => 'Camila Sofía Mendoza Vargas',
-            'student_birth_date' => '2015-09-20',
-            'parent_name' => 'Eduardo Mendoza Rojas',
-            'email' => 'emendoza@outlook.com',
-            'phone' => '991234567',
-            'level_applying' => 'Primaria 5° grado',
-            'current_school' => 'Colegio Santa Isabel',
-            'status' => 'pendiente',
-            'notes' => 'Postulación para traslado regular por cambio de residencia.',
-        ]);
+        Admission::firstOrCreate(
+            ['email' => 'emendoza@outlook.com', 'student_full_name' => 'Camila Sofía Mendoza Vargas'],
+            [
+                'student_full_name' => 'Camila Sofía Mendoza Vargas',
+                'student_birth_date' => '2015-09-20',
+                'parent_name' => 'Eduardo Mendoza Rojas',
+                'email' => 'emendoza@outlook.com',
+                'phone' => '991234567',
+                'level_applying' => 'Primaria 5° grado',
+                'current_school' => 'Colegio Santa Isabel',
+                'status' => 'pendiente',
+                'notes' => 'Postulación para traslado regular por cambio de residencia.',
+            ]
+        );
 
         // 14. MENSAJES DE CONTACTO (contact_messages)
-        ContactMessage::create([
-            'name' => 'Mariana Valdivia',
-            'email' => 'marianav@gmail.com',
-            'phone' => '976543210',
-            'subject' => 'Consulta sobre el programa de bachillerato y talleres extracurriculares',
-            'message' => 'Buenos días, quisiera recibir información detallada sobre los talleres deportivos y artísticos incluidos en la pensión escolar para el nivel secundaria.',
-            'is_read' => false,
-        ]);
+        ContactMessage::firstOrCreate(
+            ['email' => 'marianav@gmail.com', 'subject' => 'Consulta sobre el programa de bachillerato y talleres extracurriculares'],
+            [
+                'name' => 'Mariana Valdivia',
+                'email' => 'marianav@gmail.com',
+                'phone' => '976543210',
+                'subject' => 'Consulta sobre el programa de bachillerato y talleres extracurriculares',
+                'message' => 'Buenos días, quisiera recibir información detallada sobre los talleres deportivos y artísticos incluidos en la pensión escolar para el nivel secundaria.',
+                'is_read' => false,
+            ]
+        );
 
-        ContactMessage::create([
-            'name' => 'Gonzalo Pérez',
-            'email' => 'gperez@empresa.com',
-            'phone' => '944332211',
-            'subject' => 'Solicitud de convenio institucional',
-            'message' => 'Estimada dirección, nos gustaría coordinar una reunión para presentar una propuesta de convenio institucional para nuestros colaboradores.',
-            'is_read' => true,
-        ]);
+        ContactMessage::firstOrCreate(
+            ['email' => 'gperez@empresa.com', 'subject' => 'Solicitud de convenio institucional'],
+            [
+                'name' => 'Gonzalo Pérez',
+                'email' => 'gperez@empresa.com',
+                'phone' => '944332211',
+                'subject' => 'Solicitud de convenio institucional',
+                'message' => 'Estimada dirección, nos gustaría coordinar una reunión para presentar una propuesta de convenio institucional para nuestros colaboradores.',
+                'is_read' => true,
+            ]
+        );
 
         // 15. ACTIVITY LOGS (activity_logs)
-        ActivityLog::create([
-            'user_id' => $admin->id,
-            'action' => 'seeded',
-            'module' => 'system',
-            'description' => 'Base de datos inicializada con datos de prueba institucionales del Colegio Villa María.',
-            'ip_address' => '127.0.0.1',
-            'properties' => [
-                'environment' => 'local',
-                'version' => '1.0.0',
-            ],
-        ]);
+        ActivityLog::firstOrCreate(
+            ['user_id' => $admin->id, 'action' => 'seeded', 'module' => 'system'],
+            [
+                'user_id' => $admin->id,
+                'action' => 'seeded',
+                'module' => 'system',
+                'description' => 'Base de datos inicializada con datos de prueba institucionales del Colegio Villa María.',
+                'ip_address' => '127.0.0.1',
+                'properties' => [
+                    'environment' => 'local',
+                    'version' => '1.0.0',
+                ],
+            ]
+        );
     }
 }
