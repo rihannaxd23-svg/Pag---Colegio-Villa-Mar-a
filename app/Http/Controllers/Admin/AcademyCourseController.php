@@ -48,7 +48,7 @@ class AcademyCourseController extends Controller
 
         $imagePath = null;
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('academy', 'public');
+            $imagePath = \App\Services\ImageService::store($request->file('image'), 'academy');
         }
 
         $course = AcademyCourse::create([
@@ -64,13 +64,7 @@ class AcademyCourseController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'created',
-            'module' => 'academy',
-            'description' => "Curso {$course->title} registrado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('created', 'academy', "Curso {$course->title} registrado.");
 
         return redirect()->route('admin.academy.index')
             ->with('success', 'Curso de academia creado exitosamente.');
@@ -97,10 +91,7 @@ class AcademyCourseController extends Controller
 
         $imagePath = $academy->image;
         if ($request->hasFile('image')) {
-            if ($academy->image && !str_starts_with($academy->image, 'http')) {
-                Storage::disk('public')->delete($academy->image);
-            }
-            $imagePath = $request->file('image')->store('academy', 'public');
+            $imagePath = \App\Services\ImageService::replace($request->file('image'), 'academy', $academy->image);
         }
 
         $academy->update([
@@ -115,13 +106,7 @@ class AcademyCourseController extends Controller
             'is_active' => $request->boolean('is_active'),
         ]);
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'updated',
-            'module' => 'academy',
-            'description' => "Curso {$academy->title} actualizado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('updated', 'academy', "Curso {$academy->title} actualizado.");
 
         return redirect()->route('admin.academy.index')
             ->with('success', 'Curso de academia actualizado.');
@@ -129,20 +114,12 @@ class AcademyCourseController extends Controller
 
     public function destroy(Request $request, AcademyCourse $academy)
     {
-        if ($academy->image && !str_starts_with($academy->image, 'http')) {
-            Storage::disk('public')->delete($academy->image);
-        }
+        \App\Services\ImageService::delete($academy->image);
 
         $title = $academy->title;
         $academy->delete();
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'deleted',
-            'module' => 'academy',
-            'description' => "Curso {$title} eliminado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('deleted', 'academy', "Curso {$title} eliminado.");
 
         return redirect()->route('admin.academy.index')
             ->with('success', 'Curso de academia eliminado.');

@@ -49,7 +49,7 @@ class CampusController extends Controller
 
         $coverPath = null;
         if ($request->hasFile('cover_image')) {
-            $coverPath = $request->file('cover_image')->store('campuses', 'public');
+            $coverPath = \App\Services\ImageService::store($request->file('cover_image'), 'campuses');
         }
 
         $campus = Campus::create([
@@ -66,7 +66,7 @@ class CampusController extends Controller
 
         if ($request->hasFile('gallery_images')) {
             foreach ($request->file('gallery_images') as $idx => $file) {
-                $imgPath = $file->store('campuses/gallery', 'public');
+                $imgPath = \App\Services\ImageService::store($file, 'campuses/gallery');
                 CampusImage::create([
                     'campus_id' => $campus->id,
                     'image_path' => $imgPath,
@@ -76,13 +76,7 @@ class CampusController extends Controller
             }
         }
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'created',
-            'module' => 'campuses',
-            'description' => "Sede {$campus->name} creada.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('created', 'campuses', "Sede {$campus->name} creada.");
 
         return redirect()->route('admin.campuses.index')
             ->with('success', 'Sede registrada exitosamente.');
@@ -110,10 +104,7 @@ class CampusController extends Controller
 
         $coverPath = $campus->cover_image;
         if ($request->hasFile('cover_image')) {
-            if ($campus->cover_image && !str_starts_with($campus->cover_image, 'http')) {
-                Storage::disk('public')->delete($campus->cover_image);
-            }
-            $coverPath = $request->file('cover_image')->store('campuses', 'public');
+            $coverPath = \App\Services\ImageService::replace($request->file('cover_image'), 'campuses', $campus->cover_image);
         }
 
         $campus->update([
@@ -130,7 +121,7 @@ class CampusController extends Controller
         if ($request->hasFile('gallery_images')) {
             $currentMaxOrder = $campus->images()->max('order') ?? 0;
             foreach ($request->file('gallery_images') as $idx => $file) {
-                $imgPath = $file->store('campuses/gallery', 'public');
+                $imgPath = \App\Services\ImageService::store($file, 'campuses/gallery');
                 CampusImage::create([
                     'campus_id' => $campus->id,
                     'image_path' => $imgPath,
@@ -140,13 +131,7 @@ class CampusController extends Controller
             }
         }
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'updated',
-            'module' => 'campuses',
-            'description' => "Sede {$campus->name} actualizada.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('updated', 'campuses', "Sede {$campus->name} actualizada.");
 
         return redirect()->route('admin.campuses.index')
             ->with('success', 'Información de la sede actualizada.');
@@ -154,9 +139,7 @@ class CampusController extends Controller
 
     public function destroyImage(CampusImage $campusImage)
     {
-        if ($campusImage->image_path && !str_starts_with($campusImage->image_path, 'http')) {
-            Storage::disk('public')->delete($campusImage->image_path);
-        }
+        \App\Services\ImageService::delete($campusImage->image_path);
 
         $campusImage->delete();
 
@@ -165,26 +148,16 @@ class CampusController extends Controller
 
     public function destroy(Request $request, Campus $campus)
     {
-        if ($campus->cover_image && !str_starts_with($campus->cover_image, 'http')) {
-            Storage::disk('public')->delete($campus->cover_image);
-        }
+        \App\Services\ImageService::delete($campus->cover_image);
 
         foreach ($campus->images as $img) {
-            if ($img->image_path && !str_starts_with($img->image_path, 'http')) {
-                Storage::disk('public')->delete($img->image_path);
-            }
+            \App\Services\ImageService::delete($img->image_path);
         }
 
         $name = $campus->name;
         $campus->delete();
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'deleted',
-            'module' => 'campuses',
-            'description' => "Sede {$name} eliminada.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('deleted', 'campuses', "Sede {$name} eliminada.");
 
         return redirect()->route('admin.campuses.index')
             ->with('success', 'Sede eliminada correctamente.');

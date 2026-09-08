@@ -80,7 +80,7 @@ class UserController extends Controller
 
         $avatarPath = null;
         if ($request->hasFile('avatar')) {
-            $avatarPath = $request->file('avatar')->store('avatars', 'public');
+            $avatarPath = \App\Services\ImageService::store($request->file('avatar'), 'avatars');
         }
 
         $user = User::create([
@@ -92,13 +92,7 @@ class UserController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        ActivityLog::create([
-            'user_id'     => Auth::id(),
-            'action'      => 'created',
-            'module'      => 'users',
-            'description' => "Usuario '{$user->name}' ({$user->email}) creado con rol '{$user->role?->name}'.",
-            'ip_address'  => $request->ip(),
-        ]);
+        ActivityLog::record('created', 'users', "Usuario '{$user->name}' ({$user->email}) creado con rol '{$user->role?->name}'.");
 
         return redirect()->route('admin.users.index')
             ->with('success', "Usuario '{$user->name}' creado exitosamente.");
@@ -161,12 +155,9 @@ class UserController extends Controller
             }
         }
 
-        // 3. Manejo de Avatar
+        // 3. Manejo de Avatar con reemplazo seguro
         if ($request->hasFile('avatar')) {
-            if ($user->avatar && !str_starts_with($user->avatar, 'http')) {
-                Storage::disk('public')->delete($user->avatar);
-            }
-            $user->avatar = $request->file('avatar')->store('avatars', 'public');
+            $user->avatar = \App\Services\ImageService::replace($request->file('avatar'), 'avatars', $user->avatar);
         }
 
         // 4. Actualizar datos base
@@ -182,13 +173,7 @@ class UserController extends Controller
 
         $user->save();
 
-        ActivityLog::create([
-            'user_id'     => Auth::id(),
-            'action'      => 'updated',
-            'module'      => 'users',
-            'description' => "Usuario '{$user->name}' ({$user->email}) actualizado.",
-            'ip_address'  => $request->ip(),
-        ]);
+        ActivityLog::record('updated', 'users', "Usuario '{$user->name}' ({$user->email}) actualizado.");
 
         return redirect()->route('admin.users.index')
             ->with('success', "Usuario '{$user->name}' actualizado correctamente.");
@@ -214,21 +199,13 @@ class UserController extends Controller
         }
 
         // 3. Borrar avatar físico si existe
-        if ($user->avatar && !str_starts_with($user->avatar, 'http')) {
-            Storage::disk('public')->delete($user->avatar);
-        }
+        \App\Services\ImageService::delete($user->avatar);
 
         $userName = $user->name;
         $userEmail = $user->email;
         $user->delete();
 
-        ActivityLog::create([
-            'user_id'     => Auth::id(),
-            'action'      => 'deleted',
-            'module'      => 'users',
-            'description' => "Usuario '{$userName}' ({$userEmail}) eliminado del sistema.",
-            'ip_address'  => $request->ip(),
-        ]);
+        ActivityLog::record('deleted', 'users', "Usuario '{$userName}' ({$userEmail}) eliminado del sistema.");
 
         return redirect()->route('admin.users.index')
             ->with('success', "Usuario '{$userName}' eliminado exitosamente.");

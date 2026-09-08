@@ -16,6 +16,7 @@ use App\Models\Workshop;
 use App\Models\AcademyCourse;
 use App\Models\MediaGallery;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class HomeController extends Controller
 {
@@ -24,9 +25,7 @@ class HomeController extends Controller
      */
     public function index()
     {
-        $settings = SiteSetting::getAllCached();
         $levels = EducationLevel::active()->get();
-        $history = HistoryTimeline::orderBy('order')->take(4)->get();
         $workshops = Workshop::where('is_active', true)->orderBy('order')->take(6)->get();
         $facilities = Facility::where('is_active', true)->with('images')->orderBy('order')->take(6)->get();
         $events = Event::where('is_active', true)->where('event_date', '>=', now()->startOfDay())->orderBy('event_date')->take(3)->get();
@@ -34,8 +33,41 @@ class HomeController extends Controller
         $campuses = Campus::where('is_active', true)->with('images')->get();
         $academyCourses = AcademyCourse::where('is_active', true)->take(3)->get();
 
-        // Imágenes dinámicas administrables desde Galería (MediaGallery)
-        $heroImage = MediaGallery::where('module', 'hero')->where('is_active', true)->orderBy('order')->first();
+        // Imágenes dinámicas para el Carrusel Hero Slider (MediaGallery y SiteSetting)
+        $heroMediaGalleries = MediaGallery::where('module', 'hero')->where('is_active', true)->orderBy('order')->get();
+        $heroImage = $heroMediaGalleries->first();
+        $heroMainSetting = SiteSetting::get('hero_main_image');
+
+        $heroSlides = collect();
+
+        // 1. Si hay una imagen principal configurada en SiteSetting (hero_main_image), la incluimos
+        if (!empty($heroMainSetting)) {
+            $mainUrl = str_starts_with($heroMainSetting, 'http') ? $heroMainSetting : asset('storage/' . $heroMainSetting);
+            $heroSlides->push([
+                'url' => $mainUrl,
+                'title' => SiteSetting::get('school_name', 'Colegio Villa María'),
+            ]);
+        }
+
+        // 2. Incorporamos las imágenes de MediaGallery (módulo 'hero')
+        foreach ($heroMediaGalleries as $gallery) {
+            $galleryUrl = $gallery->image_url;
+            if (!$heroSlides->contains('url', $galleryUrl)) {
+                $heroSlides->push([
+                    'url' => $galleryUrl,
+                    'title' => $gallery->title ?: 'Colegio Villa María',
+                ]);
+            }
+        }
+
+        // 3. Fallback de respaldo únicamente si la base de datos no tiene ninguna imagen registrada
+        if ($heroSlides->isEmpty()) {
+            $heroSlides->push([
+                'url' => 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1920&auto=format&fit=crop&q=85',
+                'title' => 'Colegio Villa María — Excelencia y Valores',
+            ]);
+        }
+
         $pedagogyImages = MediaGallery::where('module', 'pedagogia')->where('is_active', true)->orderBy('order')->take(2)->get();
         $vidaVillaMaria = MediaGallery::where('module', 'vida-villamaria')->where('is_active', true)->orderBy('order')->get();
 
@@ -66,7 +98,7 @@ class HomeController extends Controller
         $heroStat3Label  = SiteSetting::get('hero_stat_3_label', 'Sedes Educativas');
 
         // Franja 1: Certificaciones / Aliados
-        $defaultTickerRaw = "★ Bachillerato de Excelencia\n🇬🇧 Inglés Intensivo Cambridge\n🔬 Innovación STEAM & Robótica\n🏛️ Convenios Universitarios\n⚽ Sede Campestre & Deportes";
+        $defaultTickerRaw = "Bachillerato de Excelencia\nInglés Intensivo Cambridge\nInnovación STEAM & Robótica\nConvenios Universitarios\nSede Campestre & Deportes";
         $tickerBadgesRaw  = SiteSetting::get('hero_ticker_badges', $defaultTickerRaw);
         $heroTickerBadges = array_values(array_filter(array_map('trim', preg_split('/[\r\n;]+/', $tickerBadgesRaw ?? ''))));
         if (empty($heroTickerBadges)) {
@@ -74,7 +106,7 @@ class HomeController extends Controller
         }
 
         // Franja 2: Marquee Institucional Continuo
-        $defaultMarqueeRaw = "🔴 Admisiones 2026 Abiertas\n⭐ Sede Principal Paramonga\n🌟 100% Ingreso Universitario\n🔴 Sede Campestre & Deportes\n📚 Formación Bilingüe & STEAM\n🌟 +50 Años de Excelencia Pedagógica\n🔴 Valores Éticos y Cristianos";
+        $defaultMarqueeRaw = "Admisiones 2026 Abiertas\nSede Principal Paramonga\n100% Ingreso Universitario\nSede Campestre & Deportes\nFormación Bilingüe & STEAM\n+50 Años de Excelencia Pedagógica\nValores Éticos y Cristianos";
         $marqueeItemsRaw  = SiteSetting::get('hero_marquee_items', $defaultMarqueeRaw);
         $heroMarqueeItems = array_values(array_filter(array_map('trim', preg_split('/[\r\n;]+/', $marqueeItemsRaw ?? ''))));
         if (empty($heroMarqueeItems)) {
@@ -119,9 +151,7 @@ class HomeController extends Controller
         $academiaVirtualSubtitle    = SiteSetting::get('academia_virtual_subtitle', 'Plataforma en vivo');
 
         return view('welcome', compact(
-            'settings',
             'levels',
-            'history',
             'workshops',
             'facilities',
             'events',
@@ -129,6 +159,7 @@ class HomeController extends Controller
             'campuses',
             'academyCourses',
             'heroImage',
+            'heroSlides',
             'pedagogyImages',
             'vidaVillaMaria',
             'welcomeLabel',
@@ -308,7 +339,7 @@ class HomeController extends Controller
     public function campuses()
     {
         $settings = SiteSetting::getAllCached();
-        $campuses = Campus::where('is_active', true)->with('images')->orderBy('order')->get();
+        $campuses = Campus::where('is_active', true)->with('images')->orderBy('order', 'asc')->get();
         $bannerImage = MediaGallery::where('module', 'sedes')->where('is_active', true)->orderBy('order')->first();
 
         return view('public.campuses', compact('settings', 'campuses', 'bannerImage'));
@@ -462,15 +493,41 @@ class HomeController extends Controller
     public function storeAdmission(Request $request)
     {
         $validated = $request->validate([
-            'parent_name'  => 'required|string|max:255',
-            'email'        => 'required|email|max:255',
-            'phone'        => 'required|string|max:50',
-            'student_name' => 'required|string|max:255',
-            'level'        => 'nullable|string|max:100',
-            'message'      => 'nullable|string|max:1000',
+            'student_full_name'  => 'required|string|max:255',
+            'parent_name'        => 'required|string|max:255',
+            'email'              => 'required|email|max:255',
+            'phone'              => 'required|string|max:50',
+            'education_level_id' => 'required|exists:education_levels,id',
+        ], [
+            'student_full_name.required'  => 'El nombre completo del postulante es obligatorio.',
+            'student_full_name.string'    => 'El nombre del postulante debe ser un texto válido.',
+            'student_full_name.max'       => 'El nombre del postulante no debe exceder los 255 caracteres.',
+            'parent_name.required'        => 'El nombre del apoderado es obligatorio.',
+            'parent_name.string'          => 'El nombre del apoderado debe ser un texto válido.',
+            'parent_name.max'             => 'El nombre del apoderado no debe exceder los 255 caracteres.',
+            'email.required'              => 'El correo electrónico es obligatorio.',
+            'email.email'                 => 'Ingrese un correo electrónico válido.',
+            'email.max'                   => 'El correo electrónico no debe exceder los 255 caracteres.',
+            'phone.required'              => 'El número de teléfono o celular es obligatorio.',
+            'phone.string'                => 'El número de teléfono debe ser válido.',
+            'phone.max'                   => 'El teléfono no debe exceder los 50 caracteres.',
+            'education_level_id.required' => 'Debe seleccionar el nivel al que postula.',
+            'education_level_id.exists'   => 'El nivel seleccionado no es válido.',
         ]);
 
-        Admission::create($validated);
+        $educationLevel = EducationLevel::find($validated['education_level_id']);
+        $levelApplying = $educationLevel ? $educationLevel->name : null;
+
+        Admission::create([
+            'student_full_name' => $validated['student_full_name'],
+            'parent_name'       => $validated['parent_name'],
+            'email'             => $validated['email'],
+            'phone'             => $validated['phone'],
+            'level_applying'    => $levelApplying,
+            'status'            => 'pendiente',
+        ]);
+
+        Cache::forget('admin_pending_admissions_count');
 
         return back()->with('success', 'Tu solicitud de admisión ha sido enviada correctamente.');
     }
@@ -489,6 +546,7 @@ class HomeController extends Controller
         ]);
 
         ContactMessage::create($validated);
+        Cache::forget('admin_unread_messages_count');
 
         return back()->with('success', 'Tu mensaje ha sido enviado correctamente.');
     }

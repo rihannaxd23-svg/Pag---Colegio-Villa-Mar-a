@@ -44,7 +44,7 @@ class TeacherController extends Controller
 
         $photoPath = null;
         if ($request->hasFile('photo')) {
-            $photoPath = $request->file('photo')->store('teachers', 'public');
+            $photoPath = \App\Services\ImageService::store($request->file('photo'), 'teachers');
         }
 
         $teacher = Teacher::create([
@@ -58,13 +58,7 @@ class TeacherController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'created',
-            'module' => 'teachers',
-            'description' => "Docente/Directivo {$teacher->name} registrado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('created', 'teachers', "Docente/Directivo {$teacher->name} registrado.");
 
         return redirect()->route('admin.teachers.index')
             ->with('success', 'Docente registrado exitosamente.');
@@ -90,10 +84,7 @@ class TeacherController extends Controller
 
         $photoPath = $teacher->photo;
         if ($request->hasFile('photo')) {
-            if ($teacher->photo && !str_starts_with($teacher->photo, 'http')) {
-                Storage::disk('public')->delete($teacher->photo);
-            }
-            $photoPath = $request->file('photo')->store('teachers', 'public');
+            $photoPath = \App\Services\ImageService::replace($request->file('photo'), 'teachers', $teacher->photo);
         }
 
         $teacher->update([
@@ -107,13 +98,7 @@ class TeacherController extends Controller
             'is_active' => $request->boolean('is_active'),
         ]);
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'updated',
-            'module' => 'teachers',
-            'description' => "Docente/Directivo {$teacher->name} actualizado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('updated', 'teachers', "Docente/Directivo {$teacher->name} actualizado.");
 
         return redirect()->route('admin.teachers.index')
             ->with('success', 'Información del docente actualizada correctamente.');
@@ -121,20 +106,12 @@ class TeacherController extends Controller
 
     public function destroy(Request $request, Teacher $teacher)
     {
-        if ($teacher->photo && !str_starts_with($teacher->photo, 'http')) {
-            Storage::disk('public')->delete($teacher->photo);
-        }
+        \App\Services\ImageService::delete($teacher->photo);
 
         $name = $teacher->name;
         $teacher->delete();
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'deleted',
-            'module' => 'teachers',
-            'description' => "Docente/Directivo {$name} eliminado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('deleted', 'teachers', "Docente/Directivo {$name} eliminado.");
 
         return redirect()->route('admin.teachers.index')
             ->with('success', 'Docente eliminado correctamente.');

@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\Admission;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 
 class AdmissionController extends Controller
 {
@@ -56,14 +57,15 @@ class AdmissionController extends Controller
 
         $oldStatus = $admission->status;
         $admission->update($validated);
+        Cache::forget('admin_pending_admissions_count');
+        Cache::forget('admin_pending_count');
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'status_changed',
-            'module' => 'admissions',
-            'description' => "Estado de solicitud #{$admission->id} ({$admission->student_full_name}) cambiado de '{$oldStatus}' a '{$admission->status}'.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record(
+            'status_changed',
+            'admissions',
+            "Estado de solicitud #{$admission->id} ({$admission->student_full_name}) cambiado de '{$oldStatus}' a '{$admission->status}'.",
+            ['before' => ['status' => $oldStatus], 'after' => ['status' => $admission->status]]
+        );
 
         return back()->with('success', 'El estado de la postulación ha sido actualizado con éxito.');
     }
@@ -72,14 +74,10 @@ class AdmissionController extends Controller
     {
         $name = $admission->student_full_name;
         $admission->delete();
+        Cache::forget('admin_pending_admissions_count');
+        Cache::forget('admin_pending_count');
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'deleted',
-            'module' => 'admissions',
-            'description' => "Solicitud de admisión para {$name} eliminada.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('deleted', 'admissions', "Solicitud de admisión para '{$name}' eliminada.");
 
         return redirect()->route('admin.admissions.index')
             ->with('success', 'Solicitud de admisión eliminada.');

@@ -47,7 +47,7 @@ class FacilityController extends Controller
 
         $coverPath = null;
         if ($request->hasFile('cover_image')) {
-            $coverPath = $request->file('cover_image')->store('facilities', 'public');
+            $coverPath = \App\Services\ImageService::store($request->file('cover_image'), 'facilities');
         }
 
         $facility = Facility::create([
@@ -62,7 +62,7 @@ class FacilityController extends Controller
 
         if ($request->hasFile('gallery_images')) {
             foreach ($request->file('gallery_images') as $idx => $file) {
-                $imgPath = $file->store('facilities/gallery', 'public');
+                $imgPath = \App\Services\ImageService::store($file, 'facilities/gallery');
                 FacilityImage::create([
                     'facility_id' => $facility->id,
                     'image_path' => $imgPath,
@@ -72,13 +72,7 @@ class FacilityController extends Controller
             }
         }
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'created',
-            'module' => 'facilities',
-            'description' => "Espacio/Infraestructura {$facility->name} registrado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('created', 'facilities', "Espacio/Infraestructura {$facility->name} registrado.");
 
         return redirect()->route('admin.facilities.index')
             ->with('success', 'Espacio de infraestructura creado exitosamente.');
@@ -104,10 +98,7 @@ class FacilityController extends Controller
 
         $coverPath = $facility->cover_image;
         if ($request->hasFile('cover_image')) {
-            if ($facility->cover_image && !str_starts_with($facility->cover_image, 'http')) {
-                Storage::disk('public')->delete($facility->cover_image);
-            }
-            $coverPath = $request->file('cover_image')->store('facilities', 'public');
+            $coverPath = \App\Services\ImageService::replace($request->file('cover_image'), 'facilities', $facility->cover_image);
         }
 
         $facility->update([
@@ -122,7 +113,7 @@ class FacilityController extends Controller
         if ($request->hasFile('gallery_images')) {
             $currentMaxOrder = $facility->images()->max('order') ?? 0;
             foreach ($request->file('gallery_images') as $idx => $file) {
-                $imgPath = $file->store('facilities/gallery', 'public');
+                $imgPath = \App\Services\ImageService::store($file, 'facilities/gallery');
                 FacilityImage::create([
                     'facility_id' => $facility->id,
                     'image_path' => $imgPath,
@@ -132,13 +123,7 @@ class FacilityController extends Controller
             }
         }
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'updated',
-            'module' => 'facilities',
-            'description' => "Espacio/Infraestructura {$facility->name} actualizado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('updated', 'facilities', "Espacio/Infraestructura {$facility->name} actualizado.");
 
         return redirect()->route('admin.facilities.index')
             ->with('success', 'Espacio de infraestructura actualizado.');
@@ -146,9 +131,7 @@ class FacilityController extends Controller
 
     public function destroyImage(FacilityImage $facilityImage)
     {
-        if ($facilityImage->image_path && !str_starts_with($facilityImage->image_path, 'http')) {
-            Storage::disk('public')->delete($facilityImage->image_path);
-        }
+        \App\Services\ImageService::delete($facilityImage->image_path);
 
         $facilityImage->delete();
 
@@ -157,26 +140,16 @@ class FacilityController extends Controller
 
     public function destroy(Request $request, Facility $facility)
     {
-        if ($facility->cover_image && !str_starts_with($facility->cover_image, 'http')) {
-            Storage::disk('public')->delete($facility->cover_image);
-        }
+        \App\Services\ImageService::delete($facility->cover_image);
 
         foreach ($facility->images as $img) {
-            if ($img->image_path && !str_starts_with($img->image_path, 'http')) {
-                Storage::disk('public')->delete($img->image_path);
-            }
+            \App\Services\ImageService::delete($img->image_path);
         }
 
         $name = $facility->name;
         $facility->delete();
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'deleted',
-            'module' => 'facilities',
-            'description' => "Espacio/Infraestructura {$name} eliminado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('deleted', 'facilities', "Espacio/Infraestructura {$name} eliminado.");
 
         return redirect()->route('admin.facilities.index')
             ->with('success', 'Espacio de infraestructura eliminado.');

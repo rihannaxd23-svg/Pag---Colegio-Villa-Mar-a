@@ -35,13 +35,7 @@ class AuthController extends Controller
         if (Auth::attempt(array_merge($credentials, ['is_active' => true]), $remember)) {
             $request->session()->regenerate();
 
-            ActivityLog::create([
-                'user_id' => Auth::id(),
-                'action' => 'login',
-                'module' => 'auth',
-                'description' => 'Inicio de sesión exitoso en el panel administrativo.',
-                'ip_address' => $request->ip(),
-            ]);
+            ActivityLog::record('login', 'auth', 'Inicio de sesión exitoso en el panel administrativo.');
 
             return redirect()->intended(route('admin.dashboard'))
                 ->with('success', '¡Bienvenido al Panel de Control de Colegio Villa María!');
@@ -57,13 +51,7 @@ class AuthController extends Controller
         $userId = Auth::id();
 
         if ($userId) {
-            ActivityLog::create([
-                'user_id' => $userId,
-                'action' => 'logout',
-                'module' => 'auth',
-                'description' => 'Cierre de sesión del panel administrativo.',
-                'ip_address' => $request->ip(),
-            ]);
+            ActivityLog::record('logout', 'auth', 'Cierre de sesión del panel administrativo.', [], $userId);
         }
 
         Auth::logout();

@@ -35,7 +35,7 @@ class HistoryTimelineController extends Controller
 
         $imagePath = null;
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('history', 'public');
+            $imagePath = \App\Services\ImageService::store($request->file('image'), 'history');
         }
 
         $timeline = HistoryTimeline::create([
@@ -46,13 +46,7 @@ class HistoryTimelineController extends Controller
             'order' => $validated['order'] ?? (HistoryTimeline::max('order') + 1),
         ]);
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'created',
-            'module' => 'history',
-            'description' => "Hito histórico {$timeline->year_label} creado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('created', 'history', "Hito histórico {$timeline->year_label} creado.");
 
         return redirect()->route('admin.history.index')
             ->with('success', 'Hito histórico registrado correctamente.');
@@ -75,10 +69,7 @@ class HistoryTimelineController extends Controller
 
         $imagePath = $history->image;
         if ($request->hasFile('image')) {
-            if ($history->image && !str_starts_with($history->image, 'http')) {
-                Storage::disk('public')->delete($history->image);
-            }
-            $imagePath = $request->file('image')->store('history', 'public');
+            $imagePath = \App\Services\ImageService::replace($request->file('image'), 'history', $history->image);
         }
 
         $history->update([
@@ -89,13 +80,7 @@ class HistoryTimelineController extends Controller
             'order' => $validated['order'] ?? $history->order,
         ]);
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'updated',
-            'module' => 'history',
-            'description' => "Hito histórico {$history->year_label} actualizado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('updated', 'history', "Hito histórico {$history->year_label} actualizado.");
 
         return redirect()->route('admin.history.index')
             ->with('success', 'Hito histórico actualizado con éxito.');
@@ -103,20 +88,12 @@ class HistoryTimelineController extends Controller
 
     public function destroy(Request $request, HistoryTimeline $history)
     {
-        if ($history->image && !str_starts_with($history->image, 'http')) {
-            Storage::disk('public')->delete($history->image);
-        }
+        \App\Services\ImageService::delete($history->image);
 
         $label = $history->year_label;
         $history->delete();
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'deleted',
-            'module' => 'history',
-            'description' => "Hito histórico {$label} eliminado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('deleted', 'history', "Hito histórico {$label} eliminado.");
 
         return redirect()->route('admin.history.index')
             ->with('success', 'Hito histórico eliminado.');

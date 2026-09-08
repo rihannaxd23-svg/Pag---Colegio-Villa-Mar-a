@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\ContactMessage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 
 class ContactMessageController extends Controller
 {
@@ -28,6 +29,7 @@ class ContactMessageController extends Controller
     {
         if (!$contactMessage->is_read) {
             $contactMessage->update(['is_read' => true]);
+            Cache::forget('admin_unread_messages_count');
         }
 
         return view('admin.contact-messages.show', compact('contactMessage'));
@@ -36,6 +38,7 @@ class ContactMessageController extends Controller
     public function toggleRead(ContactMessage $contactMessage)
     {
         $contactMessage->update(['is_read' => !$contactMessage->is_read]);
+        Cache::forget('admin_unread_messages_count');
 
         return back()->with('success', 'Estado de lectura actualizado.');
     }
@@ -44,14 +47,9 @@ class ContactMessageController extends Controller
     {
         $sender = $contactMessage->name;
         $contactMessage->delete();
+        Cache::forget('admin_unread_messages_count');
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'deleted',
-            'module' => 'contact_messages',
-            'description' => "Mensaje de {$sender} eliminado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('deleted', 'contact_messages', "Mensaje de {$sender} eliminado.");
 
         return redirect()->route('admin.contact-messages.index')
             ->with('success', 'Mensaje eliminado.');

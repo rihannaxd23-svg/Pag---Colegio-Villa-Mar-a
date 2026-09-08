@@ -53,7 +53,7 @@ class WorkshopController extends Controller
 
         $imagePath = null;
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('workshops', 'public');
+            $imagePath = \App\Services\ImageService::store($request->file('image'), 'workshops');
         }
 
         $workshop = Workshop::create([
@@ -68,13 +68,7 @@ class WorkshopController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'created',
-            'module' => 'workshops',
-            'description' => "Taller {$workshop->title} registrado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('created', 'workshops', "Taller {$workshop->title} registrado.");
 
         return redirect()->route('admin.workshops.index')
             ->with('success', 'Taller registrado exitosamente.');
@@ -100,10 +94,7 @@ class WorkshopController extends Controller
 
         $imagePath = $workshop->image;
         if ($request->hasFile('image')) {
-            if ($workshop->image && !str_starts_with($workshop->image, 'http')) {
-                Storage::disk('public')->delete($workshop->image);
-            }
-            $imagePath = $request->file('image')->store('workshops', 'public');
+            $imagePath = \App\Services\ImageService::replace($request->file('image'), 'workshops', $workshop->image);
         }
 
         $workshop->update([
@@ -117,13 +108,7 @@ class WorkshopController extends Controller
             'is_active' => $request->boolean('is_active'),
         ]);
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'updated',
-            'module' => 'workshops',
-            'description' => "Taller {$workshop->title} actualizado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('updated', 'workshops', "Taller {$workshop->title} actualizado.");
 
         return redirect()->route('admin.workshops.index')
             ->with('success', 'Taller actualizado correctamente.');
@@ -131,20 +116,12 @@ class WorkshopController extends Controller
 
     public function destroy(Request $request, Workshop $workshop)
     {
-        if ($workshop->image && !str_starts_with($workshop->image, 'http')) {
-            Storage::disk('public')->delete($workshop->image);
-        }
+        \App\Services\ImageService::delete($workshop->image);
 
         $title = $workshop->title;
         $workshop->delete();
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'deleted',
-            'module' => 'workshops',
-            'description' => "Taller {$title} eliminado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('deleted', 'workshops', "Taller {$title} eliminado.");
 
         return redirect()->route('admin.workshops.index')
             ->with('success', 'Taller eliminado.');

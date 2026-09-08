@@ -32,6 +32,11 @@ class EducationLevelController extends Controller
             'description' => ['nullable', 'string'],
             'cover_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:3072'],
             'features' => ['nullable', 'string'], // Entrado como líneas de texto
+            'dark_card_badge' => ['nullable', 'string', 'max:150'],
+            'dark_card_title' => ['nullable', 'string', 'max:250'],
+            'dark_card_desc' => ['nullable', 'string'],
+            'cycles' => ['nullable', 'array'],
+            'stats' => ['nullable', 'array'],
             'order' => ['nullable', 'integer'],
             'is_active' => ['boolean'],
         ]);
@@ -49,9 +54,35 @@ class EducationLevelController extends Controller
             $featuresArray = array_filter(array_map('trim', explode("\n", $request->input('features'))));
         }
 
+        $cyclesArray = [];
+        if ($request->has('cycles') && is_array($request->input('cycles'))) {
+            foreach ($request->input('cycles') as $c) {
+                if (!empty($c['title']) || !empty($c['badge'])) {
+                    $cyclesArray[] = [
+                        'badge' => trim($c['badge'] ?? ''),
+                        'title' => trim($c['title'] ?? ''),
+                        'description' => trim($c['description'] ?? ''),
+                        'icon' => trim($c['icon'] ?? ''),
+                    ];
+                }
+            }
+        }
+
+        $statsArray = [];
+        if ($request->has('stats') && is_array($request->input('stats'))) {
+            foreach ($request->input('stats') as $s) {
+                if (!empty($s['value']) || !empty($s['label'])) {
+                    $statsArray[] = [
+                        'value' => trim($s['value'] ?? ''),
+                        'label' => trim($s['label'] ?? ''),
+                    ];
+                }
+            }
+        }
+
         $imagePath = null;
         if ($request->hasFile('cover_image')) {
-            $imagePath = $request->file('cover_image')->store('education_levels', 'public');
+            $imagePath = \App\Services\ImageService::store($request->file('cover_image'), 'education_levels');
         }
 
         $level = EducationLevel::create([
@@ -61,17 +92,16 @@ class EducationLevelController extends Controller
             'description' => $validated['description'] ?? null,
             'cover_image' => $imagePath,
             'features' => array_values($featuresArray),
+            'cycles' => !empty($cyclesArray) ? $cyclesArray : null,
+            'dark_card_badge' => $validated['dark_card_badge'] ?? null,
+            'dark_card_title' => $validated['dark_card_title'] ?? null,
+            'dark_card_desc' => $validated['dark_card_desc'] ?? null,
+            'stats' => !empty($statsArray) ? $statsArray : null,
             'order' => $validated['order'] ?? (EducationLevel::max('order') + 1),
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'created',
-            'module' => 'education_levels',
-            'description' => "Nivel educativo {$level->name} creado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('created', 'education_levels', "Nivel educativo {$level->name} creado.");
 
         return redirect()->route('admin.education-levels.index')
             ->with('success', 'Nivel educativo creado con éxito.');
@@ -90,6 +120,11 @@ class EducationLevelController extends Controller
             'description' => ['nullable', 'string'],
             'cover_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:3072'],
             'features' => ['nullable', 'string'],
+            'dark_card_badge' => ['nullable', 'string', 'max:150'],
+            'dark_card_title' => ['nullable', 'string', 'max:250'],
+            'dark_card_desc' => ['nullable', 'string'],
+            'cycles' => ['nullable', 'array'],
+            'stats' => ['nullable', 'array'],
             'order' => ['nullable', 'integer'],
             'is_active' => ['boolean'],
         ]);
@@ -99,12 +134,35 @@ class EducationLevelController extends Controller
             $featuresArray = array_filter(array_map('trim', explode("\n", $request->input('features'))));
         }
 
+        $cyclesArray = [];
+        if ($request->has('cycles') && is_array($request->input('cycles'))) {
+            foreach ($request->input('cycles') as $c) {
+                if (!empty($c['title']) || !empty($c['badge'])) {
+                    $cyclesArray[] = [
+                        'badge' => trim($c['badge'] ?? ''),
+                        'title' => trim($c['title'] ?? ''),
+                        'description' => trim($c['description'] ?? ''),
+                        'icon' => trim($c['icon'] ?? ''),
+                    ];
+                }
+            }
+        }
+
+        $statsArray = [];
+        if ($request->has('stats') && is_array($request->input('stats'))) {
+            foreach ($request->input('stats') as $s) {
+                if (!empty($s['value']) || !empty($s['label'])) {
+                    $statsArray[] = [
+                        'value' => trim($s['value'] ?? ''),
+                        'label' => trim($s['label'] ?? ''),
+                    ];
+                }
+            }
+        }
+
         $imagePath = $educationLevel->cover_image;
         if ($request->hasFile('cover_image')) {
-            if ($educationLevel->cover_image && !str_starts_with($educationLevel->cover_image, 'http')) {
-                Storage::disk('public')->delete($educationLevel->cover_image);
-            }
-            $imagePath = $request->file('cover_image')->store('education_levels', 'public');
+            $imagePath = \App\Services\ImageService::replace($request->file('cover_image'), 'education_levels', $educationLevel->cover_image);
         }
 
         $educationLevel->update([
@@ -113,17 +171,16 @@ class EducationLevelController extends Controller
             'description' => $validated['description'] ?? null,
             'cover_image' => $imagePath,
             'features' => array_values($featuresArray),
+            'cycles' => !empty($cyclesArray) ? $cyclesArray : null,
+            'dark_card_badge' => $validated['dark_card_badge'] ?? null,
+            'dark_card_title' => $validated['dark_card_title'] ?? null,
+            'dark_card_desc' => $validated['dark_card_desc'] ?? null,
+            'stats' => !empty($statsArray) ? $statsArray : null,
             'order' => $validated['order'] ?? $educationLevel->order,
             'is_active' => $request->boolean('is_active'),
         ]);
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'updated',
-            'module' => 'education_levels',
-            'description' => "Nivel educativo {$educationLevel->name} actualizado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('updated', 'education_levels', "Nivel educativo {$educationLevel->name} actualizado.");
 
         return redirect()->route('admin.education-levels.index')
             ->with('success', 'Nivel educativo actualizado con éxito.');
@@ -131,20 +188,12 @@ class EducationLevelController extends Controller
 
     public function destroy(Request $request, EducationLevel $educationLevel)
     {
-        if ($educationLevel->cover_image && !str_starts_with($educationLevel->cover_image, 'http')) {
-            Storage::disk('public')->delete($educationLevel->cover_image);
-        }
+        \App\Services\ImageService::delete($educationLevel->cover_image);
 
         $name = $educationLevel->name;
         $educationLevel->delete();
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'deleted',
-            'module' => 'education_levels',
-            'description' => "Nivel educativo {$name} eliminado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('deleted', 'education_levels', "Nivel educativo {$name} eliminado.");
 
         return redirect()->route('admin.education-levels.index')
             ->with('success', 'Nivel educativo eliminado con éxito.');

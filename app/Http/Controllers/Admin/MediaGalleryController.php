@@ -97,7 +97,7 @@ class MediaGalleryController extends Controller
             'image.max'       => 'La imagen no debe superar los 5MB.',
         ]);
 
-        $imagePath = $request->file('image')->store('galleries', 'public');
+        $imagePath = \App\Services\ImageService::store($request->file('image'), 'galleries');
 
         $gallery = MediaGallery::create([
             'module'     => strtolower(trim($validated['module'])),
@@ -108,13 +108,7 @@ class MediaGalleryController extends Controller
             'is_active'  => $request->boolean('is_active', true),
         ]);
 
-        ActivityLog::create([
-            'user_id'     => Auth::id(),
-            'action'      => 'created',
-            'module'      => 'media-galleries',
-            'description' => "Imagen '{$gallery->title}' agregada a la galería ({$gallery->module}).",
-            'ip_address'  => $request->ip(),
-        ]);
+        ActivityLog::record('created', 'media-galleries', "Imagen '{$gallery->title}' agregada a la galería ({$gallery->module}).");
 
         return redirect()->route('admin.media-galleries.index')
             ->with('success', 'Imagen agregada a la galería exitosamente.');
@@ -145,10 +139,7 @@ class MediaGalleryController extends Controller
 
         $imagePath = $mediaGallery->image_path;
         if ($request->hasFile('image')) {
-            if ($mediaGallery->image_path && !str_starts_with($mediaGallery->image_path, 'http')) {
-                Storage::disk('public')->delete($mediaGallery->image_path);
-            }
-            $imagePath = $request->file('image')->store('galleries', 'public');
+            $imagePath = \App\Services\ImageService::replace($request->file('image'), 'galleries', $mediaGallery->image_path);
         }
 
         $mediaGallery->update([
@@ -160,13 +151,7 @@ class MediaGalleryController extends Controller
             'is_active'  => $request->boolean('is_active'),
         ]);
 
-        ActivityLog::create([
-            'user_id'     => Auth::id(),
-            'action'      => 'updated',
-            'module'      => 'media-galleries',
-            'description' => "Imagen '{$mediaGallery->title}' de la galería actualizada.",
-            'ip_address'  => $request->ip(),
-        ]);
+        ActivityLog::record('updated', 'media-galleries', "Imagen '{$mediaGallery->title}' de la galería actualizada.");
 
         return redirect()->route('admin.media-galleries.index')
             ->with('success', 'Imagen de la galería actualizada con éxito.');
@@ -174,20 +159,12 @@ class MediaGalleryController extends Controller
 
     public function destroy(Request $request, MediaGallery $mediaGallery)
     {
-        if ($mediaGallery->image_path && !str_starts_with($mediaGallery->image_path, 'http')) {
-            Storage::disk('public')->delete($mediaGallery->image_path);
-        }
+        \App\Services\ImageService::delete($mediaGallery->image_path);
 
         $title = $mediaGallery->title;
         $mediaGallery->delete();
 
-        ActivityLog::create([
-            'user_id'     => Auth::id(),
-            'action'      => 'deleted',
-            'module'      => 'media-galleries',
-            'description' => "Imagen '{$title}' eliminada de la galería.",
-            'ip_address'  => $request->ip(),
-        ]);
+        ActivityLog::record('deleted', 'media-galleries', "Imagen '{$title}' eliminada de la galería.");
 
         return redirect()->route('admin.media-galleries.index')
             ->with('success', 'Imagen eliminada de la galería.');

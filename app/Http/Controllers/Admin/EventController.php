@@ -53,7 +53,7 @@ class EventController extends Controller
 
         $imagePath = null;
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('events', 'public');
+            $imagePath = \App\Services\ImageService::store($request->file('image'), 'events');
         }
 
         $event = Event::create([
@@ -68,13 +68,7 @@ class EventController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'created',
-            'module' => 'events',
-            'description' => "Evento {$event->title} programado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('created', 'events', "Evento {$event->title} programado.");
 
         return redirect()->route('admin.events.index')
             ->with('success', 'Evento creado exitosamente.');
@@ -100,10 +94,7 @@ class EventController extends Controller
 
         $imagePath = $event->image;
         if ($request->hasFile('image')) {
-            if ($event->image && !str_starts_with($event->image, 'http')) {
-                Storage::disk('public')->delete($event->image);
-            }
-            $imagePath = $request->file('image')->store('events', 'public');
+            $imagePath = \App\Services\ImageService::replace($request->file('image'), 'events', $event->image);
         }
 
         $event->update([
@@ -117,13 +108,7 @@ class EventController extends Controller
             'is_active' => $request->boolean('is_active'),
         ]);
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'updated',
-            'module' => 'events',
-            'description' => "Evento {$event->title} actualizado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('updated', 'events', "Evento {$event->title} actualizado.");
 
         return redirect()->route('admin.events.index')
             ->with('success', 'Evento actualizado exitosamente.');
@@ -131,20 +116,12 @@ class EventController extends Controller
 
     public function destroy(Request $request, Event $event)
     {
-        if ($event->image && !str_starts_with($event->image, 'http')) {
-            Storage::disk('public')->delete($event->image);
-        }
+        \App\Services\ImageService::delete($event->image);
 
         $title = $event->title;
         $event->delete();
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'deleted',
-            'module' => 'events',
-            'description' => "Evento {$title} eliminado.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('deleted', 'events', "Evento {$title} eliminado.");
 
         return redirect()->route('admin.events.index')
             ->with('success', 'Evento eliminado.');

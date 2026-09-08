@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\News;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -53,7 +52,7 @@ class NewsController extends Controller
 
         $imagePath = null;
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('news', 'public');
+            $imagePath = \App\Services\ImageService::store($request->file('image'), 'news');
         }
 
         $news = News::create([
@@ -68,12 +67,9 @@ class NewsController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'created',
-            'module' => 'news',
-            'description' => "Noticia {$news->title} publicada.",
-            'ip_address' => $request->ip(),
+        ActivityLog::record('created', 'news', "Noticia '{$news->title}' publicada.", [
+            'news_id'  => $news->id,
+            'category' => $news->category,
         ]);
 
         return redirect()->route('admin.news.index')
@@ -88,41 +84,35 @@ class NewsController extends Controller
     public function update(Request $request, News $news)
     {
         $validated = $request->validate([
-            'title' => ['required', 'string', 'max:250'],
-            'category' => ['required', 'string', 'in:institucional,academico,deportes,cultural,comunicado'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
-            'excerpt' => ['nullable', 'string', 'max:500'],
-            'content' => ['required', 'string'],
-            'is_featured' => ['boolean'],
+            'title'        => ['required', 'string', 'max:250'],
+            'category'     => ['required', 'string', 'in:institucional,academico,deportes,cultural,comunicado'],
+            'image'        => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
+            'excerpt'      => ['nullable', 'string', 'max:500'],
+            'content'      => ['required', 'string'],
+            'is_featured'  => ['boolean'],
             'published_at' => ['nullable', 'date'],
-            'is_active' => ['boolean'],
+            'is_active'    => ['boolean'],
         ]);
 
         $imagePath = $news->image;
         if ($request->hasFile('image')) {
-            if ($news->image && !str_starts_with($news->image, 'http')) {
-                Storage::disk('public')->delete($news->image);
-            }
-            $imagePath = $request->file('image')->store('news', 'public');
+            $imagePath = \App\Services\ImageService::replace($request->file('image'), 'news', $news->image);
         }
 
         $news->update([
-            'title' => $validated['title'],
-            'category' => $validated['category'],
-            'image' => $imagePath,
-            'excerpt' => $validated['excerpt'] ?? null,
-            'content' => $validated['content'],
-            'is_featured' => $request->boolean('is_featured'),
+            'title'        => $validated['title'],
+            'category'     => $validated['category'],
+            'image'        => $imagePath,
+            'excerpt'      => $validated['excerpt'] ?? null,
+            'content'      => $validated['content'],
+            'is_featured'  => $request->boolean('is_featured'),
             'published_at' => $validated['published_at'] ?? $news->published_at,
-            'is_active' => $request->boolean('is_active'),
+            'is_active'    => $request->boolean('is_active'),
         ]);
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'updated',
-            'module' => 'news',
-            'description' => "Noticia {$news->title} actualizada.",
-            'ip_address' => $request->ip(),
+        ActivityLog::record('updated', 'news', "Noticia '{$news->title}' actualizada.", [
+            'news_id'  => $news->id,
+            'category' => $news->category,
         ]);
 
         return redirect()->route('admin.news.index')
@@ -131,20 +121,12 @@ class NewsController extends Controller
 
     public function destroy(Request $request, News $news)
     {
-        if ($news->image && !str_starts_with($news->image, 'http')) {
-            Storage::disk('public')->delete($news->image);
-        }
+        \App\Services\ImageService::delete($news->image);
 
         $title = $news->title;
         $news->delete();
 
-        ActivityLog::create([
-            'user_id' => Auth::id(),
-            'action' => 'deleted',
-            'module' => 'news',
-            'description' => "Noticia {$title} eliminada.",
-            'ip_address' => $request->ip(),
-        ]);
+        ActivityLog::record('deleted', 'news', "Noticia '{$title}' eliminada.");
 
         return redirect()->route('admin.news.index')
             ->with('success', 'Noticia eliminada.');
