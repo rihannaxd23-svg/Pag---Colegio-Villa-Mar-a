@@ -4,7 +4,7 @@
 
     <!-- 1. HERO DE PANTALLA COMPLETA (Cinematic Editorial Hero con Carrusel Dinámico) -->
     <div class="w-full max-w-full overflow-hidden relative">
-        <section id="hero-section" class="w-full relative min-h-[85vh] lg:min-h-screen flex flex-col justify-between bg-slate-950 text-white overflow-hidden pt-12 sm:pt-16 lg:pt-20 pb-10 sm:pb-12">
+        <section id="hero-section" class="w-full relative min-h-[70vh] lg:min-h-[85vh] lg:max-h-[900px] flex flex-col justify-between bg-slate-950 text-white overflow-hidden pt-12 sm:pt-16 lg:pt-20 pb-10 sm:pb-12">
             <!-- Carrusel de Imágenes Dinámico (Slider Swiper) con Overlay Continuo -->
             <div id="hero-parallax-bg" class="absolute inset-0 pointer-events-none overflow-hidden select-none">
                 @php
@@ -25,7 +25,7 @@
                             <div class="swiper-slide w-full h-full relative overflow-hidden">
                                 <img src="{{ $slide['url'] }}"
                                      alt="{{ $slide['title'] ?? 'Colegio Villa María' }}"
-                                     class="w-full h-full object-cover object-center"
+                                     class="w-full h-full object-cover [object-position:center_30%]"
                                      loading="{{ $loop->first ? 'eager' : 'lazy' }}">
                             </div>
                         @endforeach
