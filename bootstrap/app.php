@@ -13,6 +13,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
+        $middleware->alias([
+            'role'           => \App\Http\Middleware\EnsureRole::class,
+            'admin'          => \App\Http\Middleware\AdminMiddleware::class,
+            'has-admin-role' => \App\Http\Middleware\HasAnyAdminRole::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
