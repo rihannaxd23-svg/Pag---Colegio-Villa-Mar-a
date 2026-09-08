@@ -16,6 +16,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // 1. PRELOADER PREMIUM DE BIENVENIDA (Solo 1 vez por sesión)
     initPreloader();
 
+    // 2.0 CARRUSEL DE FONDO EN HERO (Swiper.js Fade Effect)
+    initHeroSlider();
+
     // 2. PARALLAX SUTIL EN HERO
     initHeroParallax();
 
@@ -153,6 +156,46 @@ function initHeroEntrance(instant = false) {
                 delay: 0.2
             }
         );
+    }
+}
+
+/**
+ * 2.0 Carrusel dinámico de fondo en el Hero con transición suave (crossFade) cada 4.5 segundos.
+ */
+function initHeroSlider() {
+    const heroSwiperEl = document.querySelector('.hero-swiper');
+    if (!heroSwiperEl) return;
+
+    if (window.Swiper) {
+        new window.Swiper(heroSwiperEl, {
+            effect: 'fade',
+            fadeEffect: {
+                crossFade: true
+            },
+            speed: 1200,
+            autoplay: {
+                delay: 4500,
+                disableOnInteraction: false,
+            },
+            loop: true,
+            allowTouchMove: false,
+        });
+    } else {
+        // Fallback en caso de carga asíncrona de Swiper
+        const slides = heroSwiperEl.querySelectorAll('.swiper-slide');
+        if (slides.length <= 1) return;
+        let current = 0;
+        slides.forEach((s, idx) => {
+            s.style.transition = 'opacity 1.2s ease-in-out';
+            s.style.opacity = idx === 0 ? '1' : '0';
+            s.style.position = 'absolute';
+            s.style.inset = '0';
+        });
+        setInterval(() => {
+            slides[current].style.opacity = '0';
+            current = (current + 1) % slides.length;
+            slides[current].style.opacity = '1';
+        }, 4500);
     }
 }
 

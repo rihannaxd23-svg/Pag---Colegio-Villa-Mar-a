@@ -1,4 +1,4 @@
-﻿@extends('layouts.admin')
+@extends('layouts.admin')
 
 @section('title', 'Mensajes de Contacto')
 @section('header', 'Bandeja de Mensajes de Contacto')
@@ -19,7 +19,8 @@
     </div>
 
     <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs">
-        <table class="w-full text-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
             <thead>
                 <tr class="border-b border-slate-100 bg-slate-50/80">
                     <th class="text-left px-5 py-3.5 text-xs font-bold text-slate-500 uppercase tracking-wider w-8"></th>
@@ -65,6 +66,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
     </div>
 
     <div>{{ $messages->links() }}</div>

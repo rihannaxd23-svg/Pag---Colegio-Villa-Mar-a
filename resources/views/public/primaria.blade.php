@@ -4,43 +4,27 @@
 @section('content')
     <x-breadcrumbs :items="['Niveles Educativos' => route('levels'), 'Nivel Primaria' => '']" />
 
-    <!-- Header Banner -->
-    <section class="py-20 bg-vm-red bg-gradient-to-b from-vm-red-dark via-vm-red/90 to-vm-red-dark text-white relative overflow-hidden">
-        
-        <!-- Imagen de fondo administrable desde Galería con degradado institucional -->
-        <div class="absolute inset-0 pointer-events-none overflow-hidden">
-            @php
-                $bgUrl = $bannerImage?->image_url ?? 'https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=1920&q=80';
-            @endphp
-            <img src="{{ $bgUrl }}" alt="{{ $bannerImage?->title ?? 'Nivel Primaria — Colegio Villa María' }}" class="w-full h-full object-cover opacity-50 scale-105 filter brightness-90">
-            <div class="absolute inset-0 bg-gradient-to-t from-vm-red-dark/95 via-vm-red/60 to-vm-red-dark/85"></div>
-            <div class="absolute -top-32 -left-32 w-[500px] h-[500px] bg-gradient-to-br from-vm-red/20 via-vm-red-dark/10 to-transparent rounded-full blur-[120px] pointer-events-none"></div>
-            <div class="absolute -bottom-32 -right-32 w-[500px] h-[500px] bg-white/10 rounded-full blur-[100px] pointer-events-none"></div>
-        </div>
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="max-w-3xl space-y-4 reveal">
-                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/30 text-white text-xs font-black uppercase tracking-widest">
-                    Educación Básica • 6 a 11 Años
-                </span>
-                <h1 class="text-4xl sm:text-6xl font-black tracking-tight uppercase">Nivel Primaria</h1>
-                <p class="text-slate-200 text-lg sm:text-xl font-light leading-relaxed">
-                    Formamos estudiantes sólidos, curiosos y comprometidos en los fundamentos académicos, éticos y sociales que los acompañarán toda la vida.
-                </p>
-                <div class="pt-4 flex flex-wrap gap-4">
-                    <a href="{{ route('admissions') }}" class="px-6 py-3.5 rounded-xl bg-vm-red hover:bg-vm-red-dark text-white text-xs font-bold uppercase tracking-wider transition-all transform hover:-translate-y-0.5 shadow-lg shadow-vm-red/30">
-                        Postular a Primaria
-                    </a>
-                    <a href="{{ route('contact') }}" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors border border-white/20">
-                        Agendar Visita Guiada
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
+        <!-- Header Banner Estandarizado -->
+    @php
+        $bannerSetting = $siteSettings['banner_primaria']->value ?? ($settings['banner_primaria']->value ?? null);
+        $bgUrl = $bannerSetting
+            ? (str_starts_with($bannerSetting, 'http') ? $bannerSetting : asset('storage/' . $bannerSetting))
+            : ($bannerImage?->image_url ?? ($level?->cover_image ? $level->cover_image_url : 'https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=1920&q=80'));
+        $headerBadge = $siteSettings['primaria_banner_badge']->value ?? ($settings['primaria_banner_badge']->value ?? 'Educación Básica • 6 a 11 Años');
+        $headerTitle = $siteSettings['primaria_banner_title']->value ?? ($settings['primaria_banner_title']->value ?? 'Nivel Primaria');
+        $headerDesc  = $siteSettings['primaria_banner_desc']->value ?? ($settings['primaria_banner_desc']->value ?? 'Formamos estudiantes sólidos en valores y pensamiento crítico, con énfasis en el dominio del inglés, las matemáticas y las ciencias.');
+    @endphp
+    <x-banner-header 
+        :title="$headerTitle"
+        :badge="$headerBadge"
+        :description="$headerDesc"
+        :bg-url="$bgUrl"
+        :bg-alt="$bannerImage?->title ?? $headerTitle"
+    />
 
     <!-- Propuesta y Pilares de Aprendizaje -->
-    <section class="py-20 bg-vm-red/[0.08] text-slate-900 relative overflow-hidden">
-        <div class="absolute -top-32 -right-32 w-[500px] h-[500px] bg-vm-red/5 rounded-full blur-[120px] pointer-events-none"></div>
+    <section class="py-20 bg-vm-blue-vivid/[0.06] text-slate-900 relative overflow-hidden">
+        <div class="absolute -top-32 -right-32 w-[500px] h-[500px] bg-vm-blue-vivid/5 rounded-full blur-[120px] pointer-events-none"></div>
         <div class="absolute -bottom-32 -left-32 w-[450px] h-[450px] bg-vm-blue-light/30 rounded-full blur-[100px] pointer-events-none"></div>
         <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
 
@@ -111,51 +95,91 @@
                     <h3 class="text-3xl font-bold text-vm-red tracking-tight">Progresión por Ciclos</h3>
                     <p class="text-slate-500 text-sm">Cada ciclo tiene metas de aprendizaje claras y estrategias pedagógicas adaptadas a la edad de los estudiantes.</p>
                 </div>
+
+                @php
+                    $cycles = $level?->cycles ?? [
+                        [
+                            'badge' => '1° y 2° Grado',
+                            'title' => 'Ciclo III — Inicios',
+                            'description' => 'Consolidación de la lectoescritura y cálculo básico, adaptación a la vida escolar, formación de hábitos de estudio, exploración científica con experimentos simples e inglés inicial.',
+                            'icon' => 'book-open'
+                        ],
+                        [
+                            'badge' => '3°, 4° y 5° Grado',
+                            'title' => 'Ciclo IV — Construcción',
+                            'description' => 'Pensamiento lógico-matemático, comprensión lectora avanzada, proyectos interdisciplinarios, inglés intermedio, robótica introductoria y desarrollo de habilidades sociales.',
+                            'icon' => 'beaker'
+                        ],
+                        [
+                            'badge' => '6° Grado',
+                            'title' => 'Ciclo V — Transición',
+                            'description' => 'Consolidación del perfil de egreso de Primaria, tutoría de orientación al tránsito a Secundaria, inglés avanzado, liderazgo estudiantil y proyectos de ciencias aplicadas.',
+                            'icon' => 'flag'
+                        ]
+                    ];
+                @endphp
+
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <div class="vm-card p-8 space-y-4">
-                        <div class="vm-icon-badge vm-icon-red text-2xl">📖</div>
-                        <span class="vm-badge">1° y 2° Grado</span>
-                        <h4 class="text-xl font-bold text-vm-red">Ciclo III — Inicios</h4>
-                        <p class="text-slate-600 text-sm leading-relaxed">Consolidación de la lectoescritura y cálculo básico, adaptación a la vida escolar, formación de hábitos de estudio, exploración científica con experimentos simples e inglés inicial.</p>
-                    </div>
-                    <div class="vm-card p-8 space-y-4">
-                        <div class="vm-icon-badge vm-icon-blue text-2xl">🔬</div>
-                        <span class="vm-badge vm-badge-blue">3°, 4° y 5° Grado</span>
-                        <h4 class="text-xl font-bold text-vm-red">Ciclo IV — Construcción</h4>
-                        <p class="text-slate-600 text-sm leading-relaxed">Pensamiento lógico-matemático, comprensión lectora avanzada, proyectos interdisciplinarios, inglés intermedio, robótica introductoria y desarrollo de habilidades sociales.</p>
-                    </div>
-                    <div class="vm-card p-8 space-y-4">
-                        <div class="vm-icon-badge vm-icon-gold text-2xl">🎯</div>
-                        <span class="vm-badge vm-badge-gold">6° Grado</span>
-                        <h4 class="text-xl font-bold text-vm-red">Ciclo V — Transición</h4>
-                        <p class="text-slate-600 text-sm leading-relaxed">Consolidación del perfil de egreso de Primaria, tutoría de orientación al tránsito a Secundaria, inglés avanzado, liderazgo estudiantil y proyectos de ciencias aplicadas.</p>
-                    </div>
+                    @foreach($cycles as $idx => $cycle)
+                        <div class="vm-card p-8 space-y-4">
+                            <div class="vm-icon-badge {{ $idx === 0 ? 'vm-icon-red' : 'vm-icon-blue' }}">
+                                @php $iconName = $cycle['icon'] ?? ''; @endphp
+                                @if($iconName === 'book-open')
+                                    <x-heroicon-o-book-open class="w-6 h-6" />
+                                @elseif($iconName === 'beaker')
+                                    <x-heroicon-o-beaker class="w-6 h-6" />
+                                @elseif($iconName === 'flag')
+                                    <x-heroicon-o-flag class="w-6 h-6" />
+                                @elseif($iconName === 'arrow-trending-up')
+                                    <x-heroicon-o-arrow-trending-up class="w-6 h-6" />
+                                @elseif($iconName === 'paint-brush')
+                                    <x-heroicon-o-paint-brush class="w-6 h-6" />
+                                @elseif($iconName === 'rocket-launch')
+                                    <x-heroicon-o-rocket-launch class="w-6 h-6" />
+                                @elseif($iconName === 'face-smile')
+                                    <x-heroicon-o-face-smile class="w-6 h-6" />
+                                @elseif($iconName === 'user')
+                                    <x-heroicon-o-user class="w-6 h-6" />
+                                @elseif($iconName === 'cpu-chip')
+                                    <x-heroicon-o-cpu-chip class="w-6 h-6" />
+                                @elseif($iconName === 'academic-cap')
+                                    <x-heroicon-o-academic-cap class="w-6 h-6" />
+                                @else
+                                    <x-heroicon-o-sparkles class="w-6 h-6" />
+                                @endif
+                            </div>
+                            <span class="vm-badge {{ $idx === 0 ? '' : 'vm-badge-blue' }}">{{ $cycle['badge'] ?? '' }}</span>
+                            <h4 class="text-xl font-bold text-vm-red">{{ $cycle['title'] ?? '' }}</h4>
+                            <p class="text-slate-600 text-sm leading-relaxed">{{ $cycle['description'] ?? '' }}</p>
+                        </div>
+                    @endforeach
                 </div>
             </div>
 
             <!-- Dark Card -->
+            @php
+                $stats = $level?->stats ?? [
+                    ['value' => '6', 'label' => 'Grados / Secciones'],
+                    ['value' => '1:20', 'label' => 'Ratio Docente/Alumno'],
+                    ['value' => '100%', 'label' => 'Inglés desde 1° Grado'],
+                    ['value' => 'Lab', 'label' => 'STEAM & Robótica'],
+                ];
+                $darkBadge = $level?->dark_card_badge ?: 'Resultados que nos Distinguen';
+                $darkTitle = $level?->dark_card_title ?: 'Excelencia Académica Medida en Logros Reales';
+                $darkDesc = $level?->dark_card_desc ?: 'Nuestros alumnos de Primaria consistentemente obtienen resultados destacados en evaluaciones nacionales y competencias regionales, respaldados por un sistema de evaluación formativa que detecta y atiende oportunamente las necesidades de cada estudiante.';
+            @endphp
             <div class="vm-card p-8 sm:p-12 bg-gradient-to-br from-slate-900 to-vm-red-dark text-white reveal relative overflow-hidden">
                 <div class="relative z-10 max-w-3xl space-y-6">
-                    <span class="inline-block text-xs font-bold text-red-300 uppercase tracking-widest">Resultados que nos Distinguen</span>
-                    <h3 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">Excelencia Académica Medida en Logros Reales</h3>
-                    <p class="text-slate-300 text-base leading-relaxed">Nuestros alumnos de Primaria consistentemente obtienen resultados destacados en evaluaciones nacionales y competencias regionales, respaldados por un sistema de evaluación formativa que detecta y atiende oportunamente las necesidades de cada estudiante.</p>
+                    <span class="inline-block text-xs font-bold text-red-300 uppercase tracking-widest">{{ $darkBadge }}</span>
+                    <h3 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">{{ $darkTitle }}</h3>
+                    <p class="text-slate-300 text-base leading-relaxed">{{ $darkDesc }}</p>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 text-center">
-                        <div class="p-4 rounded-xl bg-white/10 border border-white/10 backdrop-blur-xs">
-                            <span class="block text-2xl font-black text-white" data-counter>6</span>
-                            <span class="text-xs text-slate-300 font-medium">Grados / Secciones</span>
-                        </div>
-                        <div class="p-4 rounded-xl bg-white/10 border border-white/10 backdrop-blur-xs">
-                            <span class="block text-2xl font-black text-white" data-counter>1:20</span>
-                            <span class="text-xs text-slate-300 font-medium">Ratio Docente/Alumno</span>
-                        </div>
-                        <div class="p-4 rounded-xl bg-white/10 border border-white/10 backdrop-blur-xs">
-                            <span class="block text-2xl font-black text-white" data-counter>100%</span>
-                            <span class="text-xs text-slate-300 font-medium">Inglés desde 1° Grado</span>
-                        </div>
-                        <div class="p-4 rounded-xl bg-white/10 border border-white/10 backdrop-blur-xs">
-                            <span class="block text-2xl font-black text-white" data-counter>Lab</span>
-                            <span class="text-xs text-slate-300 font-medium">STEAM & Robótica</span>
-                        </div>
+                        @foreach($stats as $st)
+                            <div class="p-4 rounded-xl bg-white/10 border border-white/10 backdrop-blur-xs">
+                                <span class="block text-2xl font-black text-white" data-counter>{{ $st['value'] ?? '' }}</span>
+                                <span class="text-xs text-slate-300 font-medium">{{ $st['label'] ?? '' }}</span>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
             </div>

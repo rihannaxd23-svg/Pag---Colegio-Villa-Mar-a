@@ -4,7 +4,7 @@
 @section('header', 'Hero de Inicio — Textos, Estadísticas y Franjas')
 
 @section('content')
-<form method="POST" action="{{ route('admin.settings.hero.update') }}" class="space-y-8">
+<form method="POST" action="{{ route('admin.settings.hero.update') }}" enctype="multipart/form-data" class="space-y-8">
     @csrf
     @method('PUT')
 
@@ -21,6 +21,109 @@
             @foreach($errors->all() as $e)<p>• {{ $e }}</p>@endforeach
         </div>
     @endif
+
+    {{-- SECCIÓN 0: Carrusel de Fotografías del Hero Slider --}}
+    <div class="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 space-y-6 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+                <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-vm-red"></span>
+                    Fotografías del Carrusel de Portada (Hero Slider)
+                </h3>
+                <p class="text-xs text-slate-500 mt-1">Imágenes que rotan automáticamente en la portada principal. Administra el orden, títulos y visibilidad.</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
+                {{ $heroSlides->count() }} Fotografías en el Slider
+            </span>
+        </div>
+
+        {{-- Lista de diapositivas actuales --}}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            @forelse($heroSlides as $slide)
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3 relative group">
+                    <div class="relative h-36 rounded-lg overflow-hidden bg-slate-900 border border-slate-200 shadow-xs">
+                        <img src="{{ $slide->image_url }}" alt="{{ $slide->title }}" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent pointer-events-none"></div>
+                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-mono font-bold">
+                            #{{ $slide->order }}
+                        </span>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-600 uppercase tracking-wider">Título de la Fotografía</label>
+                            <input type="text" 
+                                   name="hero_slides[{{ $slide->id }}][title]" 
+                                   value="{{ old("hero_slides.{$slide->id}.title", $slide->title) }}" 
+                                   class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs focus:ring-2 focus:ring-vm-red focus:outline-none">
+                        </div>
+
+                        <div class="flex items-center justify-between gap-3 pt-1">
+                            <div class="flex items-center gap-2">
+                                <label class="text-[10px] font-bold text-slate-600 uppercase">Orden:</label>
+                                <input type="number" 
+                                       name="hero_slides[{{ $slide->id }}][order]" 
+                                       value="{{ old("hero_slides.{$slide->id}.order", $slide->order) }}" 
+                                       class="w-14 px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-900 text-xs text-center font-bold focus:ring-2 focus:ring-vm-red focus:outline-none">
+                            </div>
+
+                            <label class="flex items-center gap-1.5 text-xs text-slate-700 font-semibold cursor-pointer select-none">
+                                <input type="checkbox" 
+                                       name="hero_slides[{{ $slide->id }}][is_active]" 
+                                       value="1" 
+                                       {{ old("hero_slides.{$slide->id}.is_active", $slide->is_active) ? 'checked' : '' }} 
+                                       class="w-3.5 h-3.5 rounded border-slate-300 text-vm-red focus:ring-vm-red">
+                                <span>Activa</span>
+                            </label>
+
+                            <button type="submit" 
+                                    form="delete-slide-{{ $slide->id }}" 
+                                    onclick="return confirm('¿Eliminar esta fotografía del carrusel de portada?')" 
+                                    class="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition-colors cursor-pointer" 
+                                    title="Eliminar del slider">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="col-span-full py-8 text-center text-slate-400 text-xs">
+                    No hay fotografías configuradas en el carrusel. Sube tu primera fotografía a continuación.
+                </div>
+            @endforelse
+        </div>
+
+        {{-- Subir nueva fotografía al Hero --}}
+        <div class="p-5 rounded-xl border border-dashed border-slate-300 bg-slate-50 space-y-4">
+            <h4 class="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-vm-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                Agregar Nueva Fotografía al Carrusel
+            </h4>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                <div class="space-y-1 sm:col-span-2">
+                    <label class="block text-[10px] font-bold text-slate-600 uppercase">Seleccionar Fotografía</label>
+                    <div class="flex items-center gap-3">
+                        <img id="preview-new-slide" src="" alt="Vista previa" class="w-16 h-10 object-cover rounded-lg bg-slate-200 hidden border border-slate-300 shrink-0">
+                        <input type="file" 
+                               name="new_hero_slide" 
+                               data-preview="preview-new-slide" 
+                               accept="image/*" 
+                               class="block w-full text-xs text-slate-500 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-vm-red file:text-white hover:file:bg-vm-red-dark file:cursor-pointer cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-[10px] font-bold text-slate-600 uppercase">Título Descriptivo</label>
+                    <input type="text" 
+                           name="new_hero_title" 
+                           placeholder="Ej: Aulas Modernas STEAM" 
+                           class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:ring-2 focus:ring-vm-red focus:outline-none">
+                </div>
+            </div>
+            <p class="text-[10px] text-slate-400">Las fotos deben ser fotografías limpias sin textos ni logos superpuestos. Recomendado: 1920x1080px en formato JPG o WebP.</p>
+        </div>
+    </div>
 
     {{-- 1. SECCIÓN: Badge Superior Editorial --}}
     <div class="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 space-y-6 shadow-xs">
@@ -103,24 +206,42 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div class="space-y-1.5">
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Texto del Botón Principal (Destacado)</label>
-                <input type="text"
-                       name="hero_cta_primary_text"
-                       value="{{ old('hero_cta_primary_text', $settings['hero_cta_primary_text']->value ?? 'Admisión 2026') }}"
-                       class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-vm-red focus:bg-white transition-all"
-                       placeholder="Ej: Admisión 2026">
-                <p class="text-[11px] text-slate-400">Dirige a: <code class="font-mono text-slate-600">/admision</code></p>
+            <div class="space-y-3">
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Texto del Botón Principal (Destacado)</label>
+                    <input type="text"
+                           name="hero_cta_primary_text"
+                           value="{{ old('hero_cta_primary_text', $settings['hero_cta_primary_text']->value ?? 'Admisión 2026') }}"
+                           class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-vm-red focus:bg-white transition-all"
+                           placeholder="Ej: Admisión 2026">
+                </div>
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Enlace del Botón Principal</label>
+                    <input type="text"
+                           name="hero_cta_primary_url"
+                           value="{{ old('hero_cta_primary_url', $settings['hero_cta_primary_url']->value ?? '/admision') }}"
+                           class="w-full px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-vm-red focus:bg-white transition-all"
+                           placeholder="Ej: /admision">
+                </div>
             </div>
 
-            <div class="space-y-1.5">
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Texto del Botón Secundario (Borde Blanco)</label>
-                <input type="text"
-                       name="hero_cta_secondary_text"
-                       value="{{ old('hero_cta_secondary_text', $settings['hero_cta_secondary_text']->value ?? 'Conócenos') }}"
-                       class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-vm-red focus:bg-white transition-all"
-                       placeholder="Ej: Conócenos">
-                <p class="text-[11px] text-slate-400">Dirige a: <code class="font-mono text-slate-600">/conocenos</code></p>
+            <div class="space-y-3">
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Texto del Botón Secundario (Borde Blanco)</label>
+                    <input type="text"
+                           name="hero_cta_secondary_text"
+                           value="{{ old('hero_cta_secondary_text', $settings['hero_cta_secondary_text']->value ?? 'Conócenos') }}"
+                           class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-vm-red focus:bg-white transition-all"
+                           placeholder="Ej: Conócenos">
+                </div>
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Enlace del Botón Secundario</label>
+                    <input type="text"
+                           name="hero_cta_secondary_url"
+                           value="{{ old('hero_cta_secondary_url', $settings['hero_cta_secondary_url']->value ?? '/conocenos') }}"
+                           class="w-full px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-vm-red focus:bg-white transition-all"
+                           placeholder="Ej: /conocenos">
+                </div>
             </div>
         </div>
     </div>
@@ -209,14 +330,14 @@
         </div>
 
         @php
-            $defaultTicker = "★ Bachillerato de Excelencia\n🇬🇧 Inglés Intensivo Cambridge\n🔬 Innovación STEAM & Robótica\n🏛️ Convenios Universitarios\n⚽ Sede Campestre & Deportes";
+            $defaultTicker = "Bachillerato de Excelencia\nInglés Intensivo Cambridge\nInnovación STEAM & Robótica\nConvenios Universitarios\nSede Campestre & Deportes";
         @endphp
 
         <div class="space-y-2">
             <textarea name="hero_ticker_badges"
                       rows="6"
                       class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-vm-red focus:bg-white transition-all leading-relaxed"
-                      placeholder="★ Bachillerato de Excelencia&#10;🇬🇧 Inglés Intensivo Cambridge&#10;🔬 Innovación STEAM & Robótica&#10;🏛️ Convenios Universitarios&#10;⚽ Sede Campestre & Deportes">{{ old('hero_ticker_badges', $settings['hero_ticker_badges']->value ?? $defaultTicker) }}</textarea>
+                      placeholder="Bachillerato de Excelencia&#10;Inglés Intensivo Cambridge&#10;Innovación STEAM & Robótica&#10;Convenios Universitarios&#10;Sede Campestre & Deportes">{{ old('hero_ticker_badges', $settings['hero_ticker_badges']->value ?? $defaultTicker) }}</textarea>
             <p class="text-[11px] text-slate-400">Consejo: Cada línea representa un elemento separado por un punto central <code>•</code> en la barra.</p>
         </div>
     </div>
@@ -228,18 +349,18 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-vm-red"></span>
                 Franja Inferior: Cinta en Movimiento Continuo (Marquee)
             </h3>
-            <p class="text-xs text-slate-500 mt-1">Cinta roja con desplazamiento infinito. Escribe cada elemento en una línea distinta (o separados por <code>;</code>). Puedes incluir emojis (🔴, ⭐, 🌟, 📚, etc.).</p>
+            <p class="text-xs text-slate-500 mt-1">Cinta roja con desplazamiento infinito. Escribe cada elemento en una línea distinta (o separados por <code>;</code>). </p>
         </div>
 
         @php
-            $defaultMarquee = "🔴 Admisiones 2026 Abiertas\n⭐ Sede Principal Paramonga\n🌟 100% Ingreso Universitario\n🔴 Sede Campestre & Deportes\n📚 Formación Bilingüe & STEAM\n🌟 +50 Años de Excelencia Pedagógica\n🔴 Valores Éticos y Cristianos";
+            $defaultMarquee = "Admisiones 2026 Abiertas\nSede Principal Paramonga\n100% Ingreso Universitario\nSede Campestre & Deportes\nFormación Bilingüe & STEAM\n+50 Años de Excelencia Pedagógica\nValores Éticos y Cristianos";
         @endphp
 
         <div class="space-y-2">
             <textarea name="hero_marquee_items"
                       rows="8"
                       class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-vm-red focus:bg-white transition-all leading-relaxed"
-                      placeholder="🔴 Admisiones 2026 Abiertas&#10;⭐ Sede Principal Paramonga&#10;🌟 100% Ingreso Universitario&#10;🔴 Sede Campestre & Deportes&#10;📚 Formación Bilingüe & STEAM&#10;🌟 +50 Años de Excelencia Pedagógica&#10;🔴 Valores Éticos y Cristianos">{{ old('hero_marquee_items', $settings['hero_marquee_items']->value ?? $defaultMarquee) }}</textarea>
+                      placeholder="Admisiones 2026 Abiertas&#10;Sede Principal Paramonga&#10;100% Ingreso Universitario&#10;Sede Campestre & Deportes&#10;Formación Bilingüe & STEAM&#10;+50 Años de Excelencia Pedagógica&#10;Valores Éticos y Cristianos">{{ old('hero_marquee_items', $settings['hero_marquee_items']->value ?? $defaultMarquee) }}</textarea>
             <p class="text-[11px] text-slate-400">Consejo: El sistema duplicará automáticamente estos elementos para que la animación fluya sin cortes de forma infinita.</p>
         </div>
     </div>
@@ -324,7 +445,7 @@
 
                 {{-- Ítem 3 --}}
                 <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                    <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">Ítem 03</span>
+                    <span class="text-xs font-bold text-vm-blue uppercase tracking-wider">Ítem 03</span>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Título</label>
                         <input type="text"
@@ -451,7 +572,7 @@
 
                 {{-- Tarjeta 3 --}}
                 <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                    <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">Tarjeta 03 — Futuro</span>
+                    <span class="text-xs font-bold text-vm-blue uppercase tracking-wider">Tarjeta 03 — Futuro</span>
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Badge</label>
                         <input type="text"
@@ -498,7 +619,7 @@
             {{-- Modalidad Presencial --}}
             <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
                 <span class="text-xs font-bold text-vm-red uppercase tracking-wider flex items-center gap-2">
-                    <span>🏫</span> Modalidad Presencial
+                    <x-heroicon-o-building-library class="w-4 h-4 text-vm-red inline mr-1" /> Modalidad Presencial
                 </span>
                 <div class="space-y-3">
                     <div>
@@ -523,7 +644,7 @@
             {{-- Modalidad Virtual --}}
             <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
                 <span class="text-xs font-bold text-vm-blue uppercase tracking-wider flex items-center gap-2">
-                    <span>💻</span> Modalidad Virtual
+                    <x-heroicon-o-computer-desktop class="w-4 h-4 text-vm-blue inline mr-1" /> Modalidad Virtual
                 </span>
                 <div class="space-y-3">
                     <div>
@@ -556,4 +677,12 @@
         </button>
     </div>
 </form>
+
+{{-- Formularios ocultos de eliminación para cada diapositiva --}}
+@foreach($heroSlides as $slide)
+    <form id="delete-slide-{{ $slide->id }}" action="{{ route('admin.settings.hero.slide.destroy', $slide) }}" method="POST" class="hidden">
+        @csrf
+        @method('DELETE')
+    </form>
+@endforeach
 @endsection

@@ -6,9 +6,9 @@
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             <div class="space-y-4">
                 <div class="flex items-center gap-3 text-xs font-semibold">
-                    <span class="px-3 py-1 rounded-full bg-vm-red/20 text-red-500 uppercase tracking-wider font-bold">{{ $article->category }}</span>
+                    <span class="px-3 py-1 rounded-full bg-vm-blue-vivid/10 text-vm-red uppercase tracking-wider font-bold">{{ $article->category }}</span>
                     <span class="text-slate-400">•</span>
-                    <span class="text-slate-500 font-mono">{{ $article->published_at ? $article->published_at->format('d de F, Y') : '' }}</span>
+                    <span class="text-slate-500 font-mono">{{ $article->published_at ? $article->published_at->translatedFormat('d \d\e F, Y') : '' }}</span>
                 </div>
                 <h1 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">{{ $article->title }}</h1>
                 @if($article->excerpt)<p class="text-lg text-slate-600 font-medium leading-relaxed">{{ $article->excerpt }}</p>@endif

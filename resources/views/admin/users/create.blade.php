@@ -72,7 +72,7 @@
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
                         Foto de Perfil (Opcional)
                     </label>
-                    <input type="file" name="avatar" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-vm-red file:text-white hover:file:bg-vm-red-dark file:cursor-pointer cursor-pointer">
+                    <div class="flex items-center gap-4 mb-2"><img id="preview-user-avatar" src="https://ui-avatars.com/api/?name=User&background=002F6C&color=ffffff" class="w-12 h-12 rounded-full object-cover border border-slate-200 shrink-0 shadow-xs hidden"></div><input type="file" name="avatar" data-preview="preview-user-avatar" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-vm-red file:text-white hover:file:bg-vm-red-dark file:cursor-pointer cursor-pointer">
                     <p class="text-[11px] text-slate-400">Formatos recomendados: JPG, PNG o WEBP (máx. 2MB). Si no se sube ninguna, se generará un avatar con sus iniciales.</p>
                 </div>
 

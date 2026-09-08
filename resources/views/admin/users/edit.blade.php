@@ -8,7 +8,7 @@
     <div class="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
         <div class="flex items-center justify-between border-b border-slate-100 pb-4">
             <div class="flex items-center gap-3">
-                <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-12 h-12 rounded-full object-cover border border-slate-200 shrink-0 shadow-xs">
+                <img id="preview-user-avatar" src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-12 h-12 rounded-full object-cover border border-slate-200 shrink-0 shadow-xs">
                 <div>
                     <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
                         <span>{{ $user->name }}</span>
@@ -80,7 +80,7 @@
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
                         Cambiar Foto de Perfil (Opcional)
                     </label>
-                    <input type="file" name="avatar" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-vm-red file:text-white hover:file:bg-vm-red-dark file:cursor-pointer cursor-pointer">
+                    <input type="file" name="avatar" data-preview="preview-user-avatar" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-vm-red file:text-white hover:file:bg-vm-red-dark file:cursor-pointer cursor-pointer">
                     <p class="text-[11px] text-slate-400">Si se sube una nueva imagen, se reemplazará la anterior automáticamente.</p>
                 </div>
 

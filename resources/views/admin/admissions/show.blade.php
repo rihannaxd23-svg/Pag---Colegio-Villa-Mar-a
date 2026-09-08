@@ -73,11 +73,11 @@
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Estado Actual</label>
                     <select name="status" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-vm-red focus:bg-white transition-all">
-                        <option value="pendiente" {{ $admission->status === 'pendiente' ? 'selected' : '' }}>⏳ Pendiente</option>
-                        <option value="en_revision" {{ $admission->status === 'en_revision' ? 'selected' : '' }}>🔍 En Revisión</option>
-                        <option value="contactado" {{ $admission->status === 'contactado' ? 'selected' : '' }}>📞 Contactado</option>
-                        <option value="aprobado" {{ $admission->status === 'aprobado' ? 'selected' : '' }}>✅ Aprobado</option>
-                        <option value="rechazado" {{ $admission->status === 'rechazado' ? 'selected' : '' }}>❌ Rechazado</option>
+                        <option value="pendiente" {{ $admission->status === 'pendiente' ? 'selected' : '' }}>Pendiente</option>
+                        <option value="en_revision" {{ $admission->status === 'en_revision' ? 'selected' : '' }}>En Revisión</option>
+                        <option value="contactado" {{ $admission->status === 'contactado' ? 'selected' : '' }}>Contactado</option>
+                        <option value="aprobado" {{ $admission->status === 'aprobado' ? 'selected' : '' }}>Aprobado</option>
+                        <option value="rechazado" {{ $admission->status === 'rechazado' ? 'selected' : '' }}>Rechazado</option>
                     </select>
                 </div>
 

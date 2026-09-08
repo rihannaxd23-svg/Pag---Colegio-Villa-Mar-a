@@ -2,50 +2,82 @@
 @section('title', 'Inicio — Colegio & Academia Villa María')
 @section('content')
 
-    <!-- 1. HERO DE PANTALLA COMPLETA (Cinematic Editorial Hero) -->
+    <!-- 1. HERO DE PANTALLA COMPLETA (Cinematic Editorial Hero con Carrusel Dinámico) -->
     <div class="w-full max-w-full overflow-hidden relative">
-        <section id="hero-section" class="w-full relative min-h-[92vh] lg:min-h-screen flex flex-col justify-between bg-vm-red bg-gradient-to-b from-vm-red via-vm-red-mid to-vm-red-dark text-white overflow-hidden pt-24 pb-12">
-            <!-- Imagen de fondo con opacidad realzada y overlay degradado equilibrado -->
-            <div id="hero-parallax-bg" class="absolute inset-0 pointer-events-none overflow-hidden">
+        <section id="hero-section" class="w-full relative min-h-[85vh] lg:min-h-screen flex flex-col justify-between bg-slate-950 text-white overflow-hidden pt-12 sm:pt-16 lg:pt-20 pb-10 sm:pb-12">
+            <!-- Carrusel de Imágenes Dinámico (Slider Swiper) con Overlay Continuo -->
+            <div id="hero-parallax-bg" class="absolute inset-0 pointer-events-none overflow-hidden select-none">
                 @php
-                    $heroBgUrl = $heroImage?->image_url ?? 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=2000&q=85';
+                    if (!isset($heroSlides) || $heroSlides->isEmpty()) {
+                        $heroSlides = collect([
+                            [
+                                'url' => 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1920&auto=format&fit=crop&q=85',
+                                'title' => 'Colegio Villa María',
+                            ]
+                        ]);
+                    }
                 @endphp
-                <img src="{{ $heroBgUrl }}" alt="{{ $heroImage?->title ?? 'Colegio Villa María' }}" class="w-full h-full object-cover opacity-50 scale-105 filter brightness-90">
-                <div class="absolute inset-0 bg-gradient-to-t from-vm-red-dark/90 via-vm-red/55 to-vm-red-dark/80"></div>
-                <div class="absolute -top-32 -left-32 w-[700px] h-[700px] bg-gradient-to-br from-vm-red/20 via-vm-red-dark/10 to-transparent rounded-full blur-[120px] pointer-events-none"></div>
-                <div class="absolute top-1/3 -right-32 w-[600px] h-[600px] bg-gradient-to-bl from-red-500/30 via-vm-red-dark/20 to-transparent rounded-full blur-[100px] pointer-events-none"></div>
-                <div class="absolute -bottom-40 right-1/4 w-[500px] h-[500px] bg-vm-red/20 rounded-full blur-[100px] pointer-events-none"></div>
+
+                <!-- Slider Swiper con transición Fade continua -->
+                <div class="swiper hero-swiper absolute inset-0 w-full h-full">
+                    <div class="swiper-wrapper w-full h-full">
+                        @foreach($heroSlides as $slide)
+                            <div class="swiper-slide w-full h-full relative overflow-hidden">
+                                <img src="{{ $slide['url'] }}"
+                                     alt="{{ $slide['title'] ?? 'Colegio Villa María' }}"
+                                     class="w-full h-full object-cover object-center"
+                                     loading="{{ $loop->first ? 'eager' : 'lazy' }}">
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                <!-- Capas de Superposición Semitransparentes Reforzadas: Alto contraste para textos, botones a la izquierda y stats al pie -->
+                <!-- 1. Degradado horizontal profundo hacia la derecha para proteger todo el bloque de texto y botones -->
+                <div class="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/85 to-transparent sm:via-slate-950/75 sm:to-slate-950/20"></div>
+                <!-- 2. Degradado vertical de abajo hacia arriba para máxima nitidez de la franja de estadísticas (+50, 100%, 2 Sedes) -->
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 via-30% to-transparent"></div>
+                <!-- 3. Degradado vertical superior y transición suave hacia la franja roja institucional inferior -->
+                <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-vm-red-dark/70"></div>
             </div>
 
             <!-- Contenido Principal del Hero -->
-            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 relative z-10 w-full flex-grow flex flex-col justify-center py-12 lg:py-16">
-                <div class="max-w-6xl space-y-8">
+            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 relative z-10 w-full flex-grow flex flex-col justify-center py-8 sm:py-12 lg:py-16">
+                <div class="max-w-4xl space-y-5 sm:space-y-7">
                     <!-- Tagline Mono/Editorial -->
-                    <div class="hero-item inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-xs font-mono tracking-widest text-slate-200 uppercase">
+                    <div class="hero-item inline-flex items-center gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-[11px] sm:text-xs font-mono tracking-widest text-slate-200 uppercase drop-shadow-md">
                         <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
                         <span class="text-white font-bold">{{ $heroBadgeMain ?? 'Admisión 2026 Abierta' }}</span>
                         @if(!empty($heroBadgeSub))
-                            <span class="text-white/40">•</span>
+                            <span class="text-white/50">•</span>
                             <span>{{ $heroBadgeSub }}</span>
                         @endif
                     </div>
 
-                    <!-- Título Enorme en Negrita (Editorial Style) -->
-                    <h1 class="hero-item text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] xl:text-[8.5rem] font-black uppercase tracking-tighter leading-[0.88] text-white">
-                        <span class="block text-white/50 font-light text-3xl sm:text-5xl md:text-6xl lg:text-7xl tracking-tight mb-2">{{ $heroTitleSmall ?? 'COLEGIO' }}</span>
-                        <span class="block text-white">{{ $heroTitleBig ?? 'VILLA MARÍA' }}</span>
+                    <!-- Título Enorme en Negrita (Editorial Style): Escala tipográfica armónica sin superposición de líneas -->
+                    <h1 class="hero-item text-white drop-shadow-lg">
+                        <span class="block text-white/85 font-light text-2xl sm:text-4xl md:text-5xl lg:text-6xl tracking-wider mb-1.5 sm:mb-2 drop-shadow-md leading-tight">
+                            {{ $heroTitleSmall ?? 'COLEGIO' }}
+                        </span>
+                        <span class="block text-4xl sm:text-6xl md:text-7xl lg:text-[6.5rem] xl:text-[7.5rem] font-black uppercase tracking-tight leading-[1.02] text-white drop-shadow-lg">
+                            {{ $heroTitleBig ?? 'VILLA MARÍA' }}
+                        </span>
                     </h1>
 
-                    <!-- Subtítulo Corto y Refinado -->
-                    <div class="hero-item grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pt-4">
-                        <p class="lg:col-span-8 text-lg sm:text-2xl text-slate-200 font-light leading-relaxed max-w-3xl">
+                    <!-- Subtítulo (Cita) y Botones agrupados en una sola columna angosta a la izquierda (max-w-2xl) -->
+                    <div class="hero-item max-w-2xl space-y-5 sm:space-y-6 pt-1 sm:pt-2">
+                        <p class="text-base sm:text-lg md:text-xl lg:text-2xl text-slate-100 font-light leading-relaxed drop-shadow-md">
                             {{ $heroQuote ?? '“Formando estudiantes para construir el futuro con excelencia académica, valores éticos y visión global en Paramonga.”' }}
                         </p>
-                        <div class="lg:col-span-4 flex flex-wrap lg:justify-end gap-4">
-                            <a href="{{ route('admissions') }}" class="px-8 py-4 rounded-full bg-white hover:bg-vm-red-light text-vm-red font-black text-xs sm:text-sm uppercase tracking-widest transition-all transform hover:-translate-y-0.5 shadow-xl">
+
+                        <!-- Botones alineados a la izquierda con estilo rounded-xl unificado -->
+                        <div class="flex flex-wrap items-center justify-start gap-3.5 sm:gap-4 pt-1">
+                            <a href="{{ $siteSettings['hero_cta_primary_url']->value ?? route('admissions') }}"
+                               class="inline-flex items-center justify-center px-7 sm:px-8 py-3.5 sm:py-4 rounded-xl bg-vm-red hover:bg-vm-red-dark text-white font-bold text-xs sm:text-sm uppercase tracking-wider transition-all transform hover:-translate-y-0.5 shadow-lg shadow-vm-red/25 border border-vm-red hover:border-vm-red-dark text-center leading-none min-h-[48px] sm:min-h-[52px]">
                                 {{ $heroCtaPrimaryText ?? 'Admisión 2026' }}
                             </a>
-                            <a href="{{ route('about') }}" class="px-8 py-4 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm uppercase tracking-wider transition-all border border-white/30 backdrop-blur-xs">
+                            <a href="{{ $siteSettings['hero_cta_secondary_url']->value ?? route('about') }}"
+                               class="inline-flex items-center justify-center px-7 sm:px-8 py-3.5 sm:py-4 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm uppercase tracking-wider transition-all transform hover:-translate-y-0.5 border border-white/30 hover:border-white/50 backdrop-blur-xs text-center leading-none min-h-[48px] sm:min-h-[52px]">
                                 {{ $heroCtaSecondaryText ?? 'Conócenos' }}
                             </a>
                         </div>
@@ -53,25 +85,25 @@
                 </div>
             </div>
 
-            <!-- Franja Inferior del Hero (Stats + Scroll Indicator) -->
-            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 relative z-10 w-full border-t border-white/20 pt-8">
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-                    <div class="grid grid-cols-3 gap-8 sm:gap-16">
-                        <div>
-                            <p class="text-2xl sm:text-4xl font-black text-white" data-counter>{{ $heroStat1Number ?? '+50' }}</p>
-                            <p class="text-[11px] uppercase tracking-widest text-slate-300 font-medium mt-0.5">{{ $heroStat1Label ?? 'Años de Historia' }}</p>
+            <!-- Franja Inferior del Hero (Stats Responsivas + Scroll Indicator) -->
+            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 relative z-10 w-full border-t border-white/15 pt-5 sm:pt-6 pb-2">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6">
+                    <div class="grid grid-cols-3 gap-3 sm:gap-10 md:gap-14 lg:gap-16 w-full md:w-auto">
+                        <div class="min-w-0">
+                            <p class="text-xl sm:text-3xl md:text-4xl font-black text-white tracking-tight" data-counter>{{ $heroStat1Number ?? '+50' }}</p>
+                            <p class="text-[10px] sm:text-xs uppercase tracking-wide sm:tracking-widest text-slate-300 font-medium mt-0.5 sm:mt-1 truncate sm:whitespace-normal leading-tight">{{ $heroStat1Label ?? 'Años de Historia' }}</p>
                         </div>
-                        <div>
-                            <p class="text-2xl sm:text-4xl font-black text-white" data-counter>{{ $heroStat2Number ?? '100%' }}</p>
-                            <p class="text-[11px] uppercase tracking-widest text-slate-300 font-medium mt-0.5">{{ $heroStat2Label ?? 'Ingreso Superior' }}</p>
+                        <div class="min-w-0">
+                            <p class="text-xl sm:text-3xl md:text-4xl font-black text-white tracking-tight" data-counter>{{ $heroStat2Number ?? '100%' }}</p>
+                            <p class="text-[10px] sm:text-xs uppercase tracking-wide sm:tracking-widest text-slate-300 font-medium mt-0.5 sm:mt-1 truncate sm:whitespace-normal leading-tight">{{ $heroStat2Label ?? 'Ingreso Superior' }}</p>
                         </div>
-                        <div>
-                            <p class="text-2xl sm:text-4xl font-black text-white" data-counter>{{ $heroStat3Number ?? '2' }}</p>
-                            <p class="text-[11px] uppercase tracking-widest text-slate-300 font-medium mt-0.5">{{ $heroStat3Label ?? 'Sedes Educativas' }}</p>
+                        <div class="min-w-0">
+                            <p class="text-xl sm:text-3xl md:text-4xl font-black text-white tracking-tight" data-counter>{{ $heroStat3Number ?? '2' }}</p>
+                            <p class="text-[10px] sm:text-xs uppercase tracking-wide sm:tracking-widest text-slate-300 font-medium mt-0.5 sm:mt-1 truncate sm:whitespace-normal leading-tight">{{ $heroStat3Label ?? 'Sedes Educativas' }}</p>
                         </div>
                     </div>
 
-                    <div class="hidden md:flex items-center gap-3 text-xs font-mono uppercase tracking-widest text-slate-300">
+                    <div class="hidden md:flex items-center gap-3 text-xs font-mono uppercase tracking-widest text-slate-300 shrink-0">
                         <span>Explora nuestra propuesta</span>
                         <span class="text-white/70 text-sm animate-bounce">↓</span>
                     </div>
@@ -80,78 +112,78 @@
         </section>
     </div>
 
-    <!-- 2. FRANJA DE LOGOS / CERTIFICACIONES / ALIADOS (Monochrome Editorial Row) -->
-    <div class="w-full bg-vm-red-dark text-slate-200 py-6 border-y border-white/20 overflow-hidden">
-        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 flex flex-wrap items-center justify-between gap-6 text-xs font-mono uppercase tracking-widest text-slate-300">
+    <!-- 2. FRANJA DE LOGOS / CERTIFICACIONES / ALIADOS (Cinta Roja Institucional Profunda) -->
+    <div class="w-full bg-vm-red-dark text-white py-4 border-b border-white/15 overflow-hidden shadow-sm">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 flex flex-wrap items-center justify-center sm:justify-between gap-4 sm:gap-6 text-xs font-mono uppercase tracking-wider text-white font-bold">
             @if(isset($heroTickerBadges) && count($heroTickerBadges) > 0)
                 @foreach($heroTickerBadges as $idx => $badge)
-                    <span class="hover:text-white transition-colors flex items-center gap-2">{{ $badge }}</span>
+                    <span class="hover:text-yellow-300 transition-colors flex items-center gap-2 drop-shadow-xs">{{ $badge }}</span>
                     @if(!$loop->last)
-                        <span class="text-white/30 hidden sm:inline">•</span>
+                        <span class="text-white/70 hidden sm:inline select-none font-black">•</span>
                     @endif
                 @endforeach
             @else
-                <span class="hover:text-white transition-colors flex items-center gap-2"><span>★</span> Bachillerato de Excelencia</span>
-                <span class="text-white/30 hidden sm:inline">•</span>
-                <span class="hover:text-white transition-colors flex items-center gap-2"><span>🇬🇧</span> Inglés Intensivo Cambridge</span>
-                <span class="text-white/30 hidden md:inline">•</span>
-                <span class="hover:text-white transition-colors flex items-center gap-2"><span>🔬</span> Innovación STEAM & Robótica</span>
-                <span class="text-white/30 hidden lg:inline">•</span>
-                <span class="hover:text-white transition-colors flex items-center gap-2"><span>🏛️</span> Convenios Universitarios</span>
-                <span class="text-white/30 hidden xl:inline">•</span>
-                <span class="hover:text-white transition-colors flex items-center gap-2"><span>⚽</span> Sede Campestre & Deportes</span>
+                <span class="hover:text-yellow-300 transition-colors flex items-center gap-2 drop-shadow-xs"><x-heroicon-o-academic-cap class="w-4 h-4 text-yellow-400 shrink-0" /> <span>Bachillerato de Excelencia</span></span>
+                <span class="text-white/70 hidden sm:inline select-none font-black">•</span>
+                <span class="hover:text-yellow-300 transition-colors flex items-center gap-2 drop-shadow-xs"><x-heroicon-o-language class="w-4 h-4 text-yellow-400 shrink-0" /> <span>Inglés Intensivo Cambridge</span></span>
+                <span class="text-white/70 hidden md:inline select-none font-black">•</span>
+                <span class="hover:text-yellow-300 transition-colors flex items-center gap-2 drop-shadow-xs"><x-heroicon-o-beaker class="w-4 h-4 text-yellow-400 shrink-0" /> <span>Innovación STEAM & Robótica</span></span>
+                <span class="text-white/70 hidden lg:inline select-none font-black">•</span>
+                <span class="hover:text-yellow-300 transition-colors flex items-center gap-2 drop-shadow-xs"><x-heroicon-o-building-library class="w-4 h-4 text-yellow-400 shrink-0" /> <span>Convenios Universitarios</span></span>
+                <span class="text-white/70 hidden xl:inline select-none font-black">•</span>
+                <span class="hover:text-yellow-300 transition-colors flex items-center gap-2 drop-shadow-xs"><x-heroicon-o-trophy class="w-4 h-4 text-yellow-400 shrink-0" /> <span>Sede Campestre & Deportes</span></span>
             @endif
         </div>
     </div>
 
-    <!-- MARQUEE INFINITO INSTITUCIONAL -->
+    <!-- MARQUEE INFINITO INSTITUCIONAL (Rojo Brillante / Degradado Dinámico) -->
     <div class="w-full max-w-full overflow-hidden relative">
-        <div class="bg-vm-red bg-gradient-to-r from-vm-red via-vm-red-mid to-vm-red-dark text-white py-3.5 overflow-hidden border-b border-white/20 relative select-none shadow-sm">
+        <div class="bg-gradient-to-r from-vm-red-mid via-vm-red to-vm-red-mid text-white py-3 sm:py-3.5 overflow-hidden border-b border-white/20 relative select-none shadow-md">
             <div class="flex animate-marquee whitespace-nowrap font-bold text-xs sm:text-sm uppercase tracking-widest text-white">
                 <div class="flex items-center gap-8 shrink-0 pr-8">
                     @if(isset($heroMarqueeItems) && count($heroMarqueeItems) > 0)
                         @foreach($heroMarqueeItems as $marqueeItem)
-                            <span>{{ $marqueeItem }}</span>
-                            <span class="text-white/40">•</span>
+                            <span class="drop-shadow-xs">{{ $marqueeItem }}</span>
+                            <span class="text-yellow-200 select-none font-bold text-base">•</span>
                         @endforeach
                     @else
-                        <span>🔴 Admisiones 2026 Abiertas</span>
-                        <span class="text-white/40">•</span>
-                        <span>⭐ Sede Principal Paramonga</span>
-                        <span class="text-white/40">•</span>
-                        <span>🌟 100% Ingreso Universitario</span>
-                        <span class="text-white/40">•</span>
-                        <span>🔴 Sede Campestre & Deportes</span>
-                        <span class="text-white/40">•</span>
-                        <span>📚 Formación Bilingüe & STEAM</span>
-                        <span class="text-white/40">•</span>
-                        <span>🌟 +50 Años de Excelencia Pedagógica</span>
-                        <span class="text-white/40">•</span>
-                        <span>🔴 Valores Éticos y Cristianos</span>
-                        <span class="text-white/40">•</span>
+                        <span class="drop-shadow-xs">Admisiones 2026 Abiertas</span>
+                        <span class="text-yellow-200 select-none font-bold text-base">•</span>
+                        <span class="drop-shadow-xs">Sede Principal Paramonga</span>
+                        <span class="text-yellow-200 select-none font-bold text-base">•</span>
+                        <span class="drop-shadow-xs">100% Ingreso Universitario</span>
+                        <span class="text-yellow-200 select-none font-bold text-base">•</span>
+                        <span class="drop-shadow-xs">Sede Campestre & Deportes</span>
+                        <span class="text-yellow-200 select-none font-bold text-base">•</span>
+                        <span class="drop-shadow-xs">Formación Bilingüe & STEAM</span>
+                        <span class="text-yellow-200 select-none font-bold text-base">•</span>
+                        <span class="drop-shadow-xs">+50 Años de Excelencia Pedagógica</span>
+                        <span class="text-yellow-200 select-none font-bold text-base">•</span>
+                        <span class="drop-shadow-xs">Valores Éticos y Cristianos</span>
+                        <span class="text-yellow-200 select-none font-bold text-base">•</span>
                     @endif
                 </div>
                 <div class="flex items-center gap-8 shrink-0 pr-8" aria-hidden="true">
                     @if(isset($heroMarqueeItems) && count($heroMarqueeItems) > 0)
                         @foreach($heroMarqueeItems as $marqueeItem)
-                            <span>{{ $marqueeItem }}</span>
-                            <span class="text-white/40">•</span>
+                            <span class="drop-shadow-xs">{{ $marqueeItem }}</span>
+                            <span class="text-yellow-200 select-none font-bold text-base">•</span>
                         @endforeach
                     @else
-                        <span>🔴 Admisiones 2026 Abiertas</span>
-                        <span class="text-white/40">•</span>
-                        <span>⭐ Sede Principal Paramonga</span>
-                        <span class="text-white/40">•</span>
-                        <span>🌟 100% Ingreso Universitario</span>
-                        <span class="text-white/40">•</span>
-                        <span>🔴 Sede Campestre & Deportes</span>
-                        <span class="text-white/40">•</span>
-                        <span>📚 Formación Bilingüe & STEAM</span>
-                        <span class="text-white/40">•</span>
-                        <span>🌟 +50 Años de Excelencia Pedagógica</span>
-                        <span class="text-white/40">•</span>
-                        <span>🔴 Valores Éticos y Cristianos</span>
-                        <span class="text-white/40">•</span>
+                        <span class="drop-shadow-xs">Admisiones 2026 Abiertas</span>
+                        <span class="text-yellow-200 select-none font-bold text-base">•</span>
+                        <span class="drop-shadow-xs">Sede Principal Paramonga</span>
+                        <span class="text-yellow-200 select-none font-bold text-base">•</span>
+                        <span class="drop-shadow-xs">100% Ingreso Universitario</span>
+                        <span class="text-yellow-200 select-none font-bold text-base">•</span>
+                        <span class="drop-shadow-xs">Sede Campestre & Deportes</span>
+                        <span class="text-yellow-200 select-none font-bold text-base">•</span>
+                        <span class="drop-shadow-xs">Formación Bilingüe & STEAM</span>
+                        <span class="text-yellow-200 select-none font-bold text-base">•</span>
+                        <span class="drop-shadow-xs">+50 Años de Excelencia Pedagógica</span>
+                        <span class="text-yellow-200 select-none font-bold text-base">•</span>
+                        <span class="drop-shadow-xs">Valores Éticos y Cristianos</span>
+                        <span class="text-yellow-200 select-none font-bold text-base">•</span>
                     @endif
                 </div>
             </div>
@@ -159,10 +191,10 @@
     </div>
 
     <!-- 3. BIENVENIDA PERSONAL (Directora — Editorial Split) -->
-    <section class="py-24 lg:py-32 bg-vm-cream text-slate-900 border-b border-slate-100 relative overflow-hidden">
+    <section class="py-24 lg:py-32 bg-vm-blue-light text-slate-900 border-b border-slate-100 relative overflow-hidden">
         {{-- Blur decorativo de fondo --}}
-        <div class="absolute -top-40 -right-40 w-[600px] h-[600px] bg-vm-red/5 rounded-full blur-[120px] pointer-events-none"></div>
-        <div class="absolute -bottom-32 -left-32 w-[400px] h-[400px] bg-vm-red/10 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="absolute -top-40 -right-40 w-[600px] h-[600px] bg-vm-blue-vivid/5 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute -bottom-32 -left-32 w-[400px] h-[400px] bg-vm-blue-vivid/10 rounded-full blur-[100px] pointer-events-none"></div>
 
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 relative z-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
@@ -171,7 +203,7 @@
                 <div class="lg:col-span-5 flex justify-center lg:justify-start reveal-left">
                     <div class="relative w-full max-w-md">
                         {{-- Fondo decorativo detrás de la foto --}}
-                        <div class="absolute -bottom-4 -right-4 w-full h-full rounded-2xl bg-vm-red/10 border border-vm-red/20"></div>
+                        <div class="absolute -bottom-4 -right-4 w-full h-full rounded-2xl bg-vm-blue-vivid/10 border border-vm-blue-vivid/20"></div>
                         <div class="relative w-full aspect-[3/4] rounded-2xl overflow-hidden border border-slate-100 shadow-2xl bg-slate-100">
                             <img src="{{ $welcomePhoto }}"
                                  alt="{{ $welcomeName }}"
@@ -217,7 +249,11 @@
                                 <div>
                                     <p class="text-lg font-bold text-vm-red tracking-tight">{{ $welcomeName }}</p>
                                     <p class="text-xs font-bold text-vm-red uppercase tracking-widest mt-0.5">{{ $welcomeRole }}</p>
-                        <span class="group-hover:translate-x-1 transition-transform">→</span>
+                                </div>
+                            </div>
+                            <a href="{{ $siteSettings['welcome_cta_url']->value ?? route('about') }}" class="group inline-flex items-center gap-2 text-xs font-bold text-vm-red hover:text-vm-red-dark uppercase tracking-widest transition-colors">
+                                <span>{{ $siteSettings['welcome_cta_text']->value ?? 'Ver Propuesta Educativa' }}</span>
+                                <span class="group-hover:translate-x-1 transition-transform">→</span>
                             </a>
                         </div>
                     </div>
@@ -228,10 +264,10 @@
     </section>
 
     <!-- 4. NUESTRA PROPUESTA EDUCATIVA (Full-Width Split) -->
-    <section class="py-24 lg:py-32 bg-vm-red/[0.08] text-slate-900 border-b border-vm-red/10 relative overflow-hidden">
+    <section class="py-24 lg:py-32 bg-vm-blue-vivid/[0.06] text-slate-900 border-b border-vm-blue-vivid/10 relative overflow-hidden">
         {{-- Orbes decorativos sutiles de fondo --}}
-        <div class="absolute -top-32 -right-32 w-[500px] h-[500px] bg-vm-red/8 rounded-full blur-[120px] pointer-events-none"></div>
-        <div class="absolute -bottom-32 -left-32 w-[450px] h-[450px] bg-vm-red/10 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="absolute -top-32 -right-32 w-[500px] h-[500px] bg-vm-blue-vivid/8 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute -bottom-32 -left-32 w-[450px] h-[450px] bg-vm-blue-vivid/10 rounded-full blur-[100px] pointer-events-none"></div>
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 relative z-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
                 <div class="lg:col-span-6 space-y-6 reveal-left">
@@ -260,7 +296,7 @@
                             </div>
                         </div>
                         <div class="flex items-start gap-4">
-                            <div class="vm-icon-badge vm-icon-gold w-8 h-8 font-mono text-xs font-bold shrink-0">03</div>
+                            <div class="vm-icon-badge vm-icon-blue w-8 h-8 font-mono text-xs font-bold shrink-0">03</div>
                             <div>
                                 <h4 class="font-bold text-vm-red text-base">{{ $pedagogyItem3Title ?? 'Deportes & Expresión Artística' }}</h4>
                                 <p class="text-slate-600 text-xs sm:text-sm mt-0.5">{{ $pedagogyItem3Desc ?? 'Formación integral del cuerpo y el espíritu en amplios espacios dedicados.' }}</p>
@@ -304,7 +340,7 @@
                 <div data-stagger-grid class="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <div class="vm-card p-8 sm:p-10 flex flex-col justify-between group">
                         <div class="space-y-4">
-                            <div class="vm-icon-badge vm-icon-red text-xl">🎓</div>
+                            <div class="vm-icon-badge vm-icon-red"><x-heroicon-o-academic-cap class="w-6 h-6" /></div>
                             <span class="vm-badge">{{ $pilar1Badge ?? 'Académico' }}</span>
                             <h3 class="text-2xl font-bold text-slate-900 leading-tight group-hover:text-vm-red transition-colors">{{ $pilar1Title ?? 'Excelencia Académica' }}</h3>
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed">{{ $pilar1Description ?? 'Currículo riguroso y actualizado con estándares internacionales que prepara para los más altos desafíos universitarios y profesionales.' }}</p>
@@ -317,7 +353,7 @@
 
                     <div class="vm-card p-8 sm:p-10 flex flex-col justify-between group">
                         <div class="space-y-4">
-                            <div class="vm-icon-badge vm-icon-blue text-xl">🕊️</div>
+                            <div class="vm-icon-badge vm-icon-blue"><x-heroicon-o-shield-check class="w-6 h-6" /></div>
                             <span class="vm-badge vm-badge-blue">{{ $pilar2Badge ?? 'Humano' }}</span>
                             <h3 class="text-2xl font-bold text-slate-900 leading-tight group-hover:text-vm-red transition-colors">{{ $pilar2Title ?? 'Formación en Valores' }}</h3>
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed">{{ $pilar2Description ?? 'Desarrollo del sentido de empatía, responsabilidad social, ética y principios humanos cristianos en cada una de nuestras actividades cotidianas.' }}</p>
@@ -330,8 +366,8 @@
 
                     <div class="vm-card p-8 sm:p-10 flex flex-col justify-between group">
                         <div class="space-y-4">
-                            <div class="vm-icon-badge vm-icon-gold text-xl">💡</div>
-                            <span class="vm-badge vm-badge-gold">{{ $pilar3Badge ?? 'Futuro' }}</span>
+                            <div class="vm-icon-badge vm-icon-blue"><x-heroicon-o-light-bulb class="w-6 h-6" /></div>
+                            <span class="vm-badge vm-badge-blue">{{ $pilar3Badge ?? 'Futuro' }}</span>
                             <h3 class="text-2xl font-bold text-slate-900 leading-tight group-hover:text-vm-red transition-colors">{{ $pilar3Title ?? 'Tecnología & STEAM' }}</h3>
                             <p class="text-slate-600 text-sm sm:text-base leading-relaxed">{{ $pilar3Description ?? 'Laboratorios equipados con robótica educativa, ciencias aplicadas y competencias digitales desde los primeros grados de formación escolar.' }}</p>
                         </div>
@@ -347,21 +383,21 @@
     </section>
 
     <!-- 5. NIVELES EDUCATIVOS -->
-    <section class="py-24 lg:py-32 bg-vm-cream text-slate-900 border-b border-slate-200 relative overflow-hidden">
+    <section class="py-24 lg:py-32 bg-vm-blue-light text-slate-900 border-b border-slate-200 relative overflow-hidden">
         {{-- Orbes decorativos sutiles de fondo --}}
-        <div class="absolute top-1/4 -right-32 w-[550px] h-[550px] bg-vm-red/[0.08] rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute top-1/4 -right-32 w-[550px] h-[550px] bg-vm-blue-vivid/[0.06] rounded-full blur-[120px] pointer-events-none"></div>
         <div class="absolute -bottom-32 -left-32 w-[450px] h-[450px] bg-vm-blue-light/30 rounded-full blur-[100px] pointer-events-none"></div>
         {{-- Orbes decorativos sutiles de fondo --}}
-        <div class="absolute top-20 -left-32 w-[550px] h-[550px] bg-vm-red/[0.08] rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute top-20 -left-32 w-[550px] h-[550px] bg-vm-blue-vivid/[0.06] rounded-full blur-[120px] pointer-events-none"></div>
         <div class="absolute -bottom-32 -right-32 w-[450px] h-[450px] bg-amber-100/25 rounded-full blur-[100px] pointer-events-none"></div>
         {{-- Orbes decorativos sutiles de fondo --}}
-        <div class="absolute top-1/3 -right-32 w-[550px] h-[550px] bg-vm-red/[0.08] rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute top-1/3 -right-32 w-[550px] h-[550px] bg-vm-blue-vivid/[0.06] rounded-full blur-[120px] pointer-events-none"></div>
         <div class="absolute -bottom-32 -left-32 w-[450px] h-[450px] bg-vm-blue-light/30 rounded-full blur-[100px] pointer-events-none"></div>
         {{-- Orbes decorativos sutiles de fondo --}}
-        <div class="absolute top-10 -right-32 w-[550px] h-[550px] bg-vm-red/[0.08] rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute top-10 -right-32 w-[550px] h-[550px] bg-vm-blue-vivid/[0.06] rounded-full blur-[120px] pointer-events-none"></div>
         <div class="absolute -bottom-32 -left-32 w-[450px] h-[450px] bg-vm-blue-light/30 rounded-full blur-[100px] pointer-events-none"></div>
         {{-- Orbes decorativos sutiles de fondo --}}
-        <div class="absolute top-1/4 -right-40 w-[600px] h-[600px] bg-vm-red/[0.08] rounded-full blur-[130px] pointer-events-none"></div>
+        <div class="absolute top-1/4 -right-40 w-[600px] h-[600px] bg-vm-blue-vivid/[0.06] rounded-full blur-[130px] pointer-events-none"></div>
         <div class="absolute -bottom-32 -left-32 w-[500px] h-[500px] bg-amber-100/30 rounded-full blur-[110px] pointer-events-none"></div>
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-16 reveal">
@@ -411,9 +447,9 @@
     </section>
 
     <!-- 6. VIDA EN VILLA MARÍA (GALERÍA HORIZONTAL SLIDER CON SCROLLTRIGGER) -->
-    <section id="horizontal-gallery-section" class="w-full bg-vm-red/[0.08] text-slate-900 py-24 relative overflow-hidden border-b border-slate-200">
+    <section id="horizontal-gallery-section" class="w-full bg-vm-blue-vivid/[0.06] text-slate-900 py-24 relative overflow-hidden border-b border-slate-200">
         {{-- Orbes decorativos sutiles de fondo --}}
-        <div class="absolute -top-40 -left-40 w-[600px] h-[600px] bg-vm-red/5 rounded-full blur-[130px] pointer-events-none"></div>
+        <div class="absolute -top-40 -left-40 w-[600px] h-[600px] bg-vm-blue-vivid/5 rounded-full blur-[130px] pointer-events-none"></div>
         <div class="absolute -bottom-40 -right-40 w-[550px] h-[550px] bg-vm-blue-light/40 rounded-full blur-[120px] pointer-events-none"></div>
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 mb-12 relative z-10">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
@@ -511,10 +547,10 @@
     </section>
 
     <!-- 7. TALLERES Y DEPORTES -->
-    <section class="py-24 lg:py-32 bg-vm-red/[0.08] text-slate-900 border-b border-vm-red/10 relative overflow-hidden">
+    <section class="py-24 lg:py-32 bg-vm-blue-vivid/[0.06] text-slate-900 border-b border-vm-blue-vivid/10 relative overflow-hidden">
         {{-- Orbes decorativos sutiles de fondo --}}
-        <div class="absolute top-10 -right-32 w-[550px] h-[550px] bg-vm-red/5 rounded-full blur-[120px] pointer-events-none"></div>
-        <div class="absolute -bottom-32 -left-32 w-[450px] h-[450px] bg-vm-red/10 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="absolute top-10 -right-32 w-[550px] h-[550px] bg-vm-blue-vivid/5 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute -bottom-32 -left-32 w-[450px] h-[450px] bg-vm-blue-vivid/10 rounded-full blur-[100px] pointer-events-none"></div>
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 relative z-10">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-16 reveal">
                 <div class="space-y-3">
@@ -540,7 +576,7 @@
                             <div class="p-6 space-y-2.5">
                                 <h4 class="font-bold text-xl text-slate-900 group-hover:text-vm-red transition-colors">{{ $workshop->title }}</h4>
                                 <p class="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">{{ $workshop->description }}</p>
-                                @if($workshop->schedule)<p class="text-xs text-vm-red font-mono pt-1">📅 {{ $workshop->schedule }}</p>@endif
+                                @if($workshop->schedule)<p class="text-xs text-vm-red font-mono pt-1"><span class="inline-flex items-center gap-1.5"><x-heroicon-o-clock class="w-3.5 h-3.5 shrink-0" /> {{ $workshop->schedule }}</span></p>@endif
                             </div>
                         </div>
                         <div class="p-6 pt-0">
@@ -557,7 +593,7 @@
     </section>
 
     <!-- 8. INFRAESTRUCTURA -->
-    <section class="py-24 lg:py-32 bg-vm-cream text-slate-900 border-b border-slate-200">
+    <section class="py-24 lg:py-32 bg-vm-blue-light text-slate-900 border-b border-slate-200">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-16 reveal">
                 <div class="space-y-3">
@@ -592,10 +628,10 @@
     </section>
 
     <!-- 9. PRÓXIMOS EVENTOS -->
-    <section class="py-24 lg:py-32 bg-vm-red/[0.08] text-slate-900 border-b border-vm-red/10 relative overflow-hidden">
+    <section class="py-24 lg:py-32 bg-vm-blue-vivid/[0.06] text-slate-900 border-b border-vm-blue-vivid/10 relative overflow-hidden">
         {{-- Orbes decorativos sutiles de fondo --}}
-        <div class="absolute -top-32 -right-32 w-[500px] h-[500px] bg-vm-red/8 rounded-full blur-[120px] pointer-events-none"></div>
-        <div class="absolute -bottom-32 -left-32 w-[450px] h-[450px] bg-vm-red/10 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="absolute -top-32 -right-32 w-[500px] h-[500px] bg-vm-blue-vivid/8 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute -bottom-32 -left-32 w-[450px] h-[450px] bg-vm-blue-vivid/10 rounded-full blur-[100px] pointer-events-none"></div>
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 relative z-10">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-16 reveal">
                 <div class="space-y-3">
@@ -614,11 +650,11 @@
                         <div class="space-y-4">
                             <div class="flex items-center justify-between border-b border-slate-100 pb-4">
                                 <span class="vm-badge">{{ $event->category }}</span>
-                                <span class="text-xs text-slate-500 font-mono">📅 {{ $event->event_date ? $event->event_date->format('d M, Y') : '' }}</span>
+                                <span class="text-xs text-slate-500 font-mono"><span class="inline-flex items-center gap-1"><x-heroicon-o-calendar-days class="w-3.5 h-3.5 shrink-0" /> {{ $event->event_date ? $event->event_date->translatedFormat('d M, Y') : '' }}</span></span>
                             </div>
                             <h3 class="text-2xl font-bold text-slate-900 leading-tight group-hover:text-vm-red transition-colors">{{ $event->title }}</h3>
                             <p class="text-xs sm:text-sm text-slate-600 line-clamp-3 leading-relaxed">{{ $event->content }}</p>
-                            @if($event->location)<p class="text-xs text-slate-600 flex items-center gap-2 pt-2"><span class="text-vm-red">📍</span> {{ $event->location }}</p>@endif
+                            @if($event->location)<p class="text-xs text-slate-600 flex items-center gap-2 pt-2"><span class="text-vm-red shrink-0"><x-heroicon-o-map-pin class="w-3.5 h-3.5 inline" /></span> {{ $event->location }}</p>@endif
                         </div>
                         <div class="pt-6 border-t border-slate-100 mt-6">
                             <a href="{{ route('events') }}" class="text-xs font-bold uppercase tracking-wider text-vm-red hover:text-vm-red-dark transition-colors flex items-center gap-1">
@@ -634,7 +670,7 @@
     </section>
 
     <!-- 10. NOTICIAS -->
-    <section class="py-24 lg:py-32 bg-vm-cream text-slate-900 border-b border-slate-200">
+    <section class="py-24 lg:py-32 bg-vm-blue-light text-slate-900 border-b border-slate-200">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-16 reveal">
                 <div class="space-y-3">
@@ -659,7 +695,7 @@
                             @endif
                             <div class="p-8 space-y-3">
                                 <div class="flex items-center gap-2 text-xs font-mono text-slate-400">
-                                    <span>📅 {{ $item->published_at ? $item->published_at->format('d M, Y') : '' }}</span>
+                                    <span class="inline-flex items-center gap-1"><x-heroicon-o-calendar-days class="w-3.5 h-3.5 shrink-0" /> {{ $item->published_at ? $item->published_at->translatedFormat('d M, Y') : '' }}</span>
                                 </div>
                                 <h3 class="text-2xl font-bold text-vm-red leading-tight line-clamp-2 group-hover:text-vm-red transition-colors">
                                     <a href="{{ route('news.show', $item->slug) }}">{{ $item->title }}</a>
@@ -681,10 +717,10 @@
     </section>
 
     <!-- 11. NUESTRAS SEDES -->
-    <section class="py-24 lg:py-32 bg-vm-red/[0.08] text-slate-900 border-b border-vm-red/10 relative overflow-hidden">
+    <section class="py-24 lg:py-32 bg-vm-blue-vivid/[0.06] text-slate-900 border-b border-vm-blue-vivid/10 relative overflow-hidden">
         {{-- Orbes decorativos sutiles de fondo --}}
-        <div class="absolute -top-32 -right-32 w-[500px] h-[500px] bg-vm-red/8 rounded-full blur-[120px] pointer-events-none"></div>
-        <div class="absolute -bottom-32 -left-32 w-[450px] h-[450px] bg-vm-red/10 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="absolute -top-32 -right-32 w-[500px] h-[500px] bg-vm-blue-vivid/8 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute -bottom-32 -left-32 w-[450px] h-[450px] bg-vm-blue-vivid/10 rounded-full blur-[100px] pointer-events-none"></div>
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 relative z-10">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-16 reveal">
                 <div class="space-y-3">
@@ -709,9 +745,9 @@
                             <div class="p-8 space-y-4">
                                 <h3 class="text-3xl font-bold text-slate-900 group-hover:text-vm-red transition-colors">{{ $campus->name }}</h3>
                                 <div class="space-y-2 text-xs font-mono text-slate-700">
-                                    <p class="flex items-start gap-2"><span class="text-vm-red font-bold">📍</span> {{ $campus->address }}</p>
-                                    @if($campus->phone)<p class="flex items-center gap-2"><span class="text-vm-red font-bold">📞</span> {{ $campus->phone }}</p>@endif
-                                    @if($campus->schedule)<p class="flex items-center gap-2"><span class="text-emerald-700 font-bold">⏰</span> {{ $campus->schedule }}</p>@endif
+                                    <p class="flex items-start gap-2"><x-heroicon-o-map-pin class="w-4 h-4 text-vm-red shrink-0 inline" /> <span>{{ $campus->address }}</span></p>
+                                    @if($campus->phone)<p class="flex items-center gap-2"><x-heroicon-o-phone class="w-4 h-4 text-vm-red shrink-0 inline" /> <span>{{ $campus->phone }}</span></p>@endif
+                                    @if($campus->schedule)<p class="flex items-center gap-2"><x-heroicon-o-clock class="w-4 h-4 text-vm-blue shrink-0 inline" /> <span>{{ $campus->schedule }}</span></p>@endif
                                 </div>
                                 <p class="text-slate-600 text-xs sm:text-sm leading-relaxed line-clamp-3">{{ $campus->description }}</p>
                             </div>
@@ -733,13 +769,13 @@
     </section>
 
     <!-- 12. ACADEMIA VILLA MARÍA -->
-    <section class="py-24 lg:py-32 bg-vm-cream text-slate-900 border-b border-slate-200 relative overflow-hidden">
+    <section class="py-24 lg:py-32 bg-vm-blue-light text-slate-900 border-b border-slate-200 relative overflow-hidden">
         {{-- Orbes decorativos sutiles de fondo --}}
-        <div class="absolute top-1/4 -right-32 w-[550px] h-[550px] bg-vm-red/[0.08] rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute top-1/4 -right-32 w-[550px] h-[550px] bg-vm-blue-vivid/[0.06] rounded-full blur-[120px] pointer-events-none"></div>
         <div class="absolute -bottom-32 -left-32 w-[450px] h-[450px] bg-vm-blue-light/30 rounded-full blur-[100px] pointer-events-none"></div>
         <!-- Ambient blurred glow effect -->
-        <div class="absolute -top-32 -right-32 w-[600px] h-[600px] bg-vm-red/5 rounded-full blur-[130px] pointer-events-none"></div>
-        <div class="absolute -bottom-32 -left-32 w-[500px] h-[500px] bg-vm-red/10 rounded-full blur-[110px] pointer-events-none"></div>
+        <div class="absolute -top-32 -right-32 w-[600px] h-[600px] bg-vm-blue-vivid/5 rounded-full blur-[130px] pointer-events-none"></div>
+        <div class="absolute -bottom-32 -left-32 w-[500px] h-[500px] bg-vm-blue-vivid/10 rounded-full blur-[110px] pointer-events-none"></div>
 
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 relative z-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
@@ -755,14 +791,14 @@
                     </p>
                     <div class="grid grid-cols-2 gap-4 pt-2">
                         <div class="vm-card p-6 flex items-center gap-4">
-                            <div class="vm-icon-badge vm-icon-red text-xl font-bold">🏫</div>
+                            <div class="vm-icon-badge vm-icon-red"><x-heroicon-o-building-library class="w-6 h-6" /></div>
                             <div>
                                 <p class="text-xl font-bold text-vm-red">{{ $academiaPresencialTitle ?? 'Presencial' }}</p>
                                 <p class="text-xs text-slate-500 font-medium">{{ $academiaPresencialSubtitle ?? 'En nuestras sedes' }}</p>
                             </div>
                         </div>
                         <div class="vm-card p-6 flex items-center gap-4">
-                            <div class="vm-icon-badge vm-icon-blue text-xl font-bold">💻</div>
+                            <div class="vm-icon-badge vm-icon-blue"><x-heroicon-o-computer-desktop class="w-6 h-6" /></div>
                             <div>
                                 <p class="text-xl font-bold text-vm-red">{{ $academiaVirtualTitle ?? 'Virtual' }}</p>
                                 <p class="text-xs text-slate-500 font-medium">{{ $academiaVirtualSubtitle ?? 'Plataforma en vivo' }}</p>
@@ -794,55 +830,49 @@
     </section>
 
     <!-- 13. TESTIMONIOS -->
+    @php
+        $testBadge = $siteSettings['testimonials_badge']->value ?? '10 / Comunidad Educativa';
+        $testTitle = $siteSettings['testimonials_title']->value ?? 'Lo que Dice Nuestra Gente';
+        $testSubtitle = $siteSettings['testimonials_subtitle']->value ?? 'Testimonios de familias y egresados que han experimentado la transformación formativa del Colegio Villa María.';
+        $testItems = $siteSettings['testimonials_items']->value ?? [];
+        $testItems = is_array($testItems) ? $testItems : [];
+        $activeTestimonials = array_filter($testItems, fn($t) => ($t['is_active'] ?? true));
+    @endphp
+    @if(count($activeTestimonials) > 0)
     <section class="py-24 lg:py-32 bg-slate-50/50 text-slate-900 border-b border-slate-100">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-16 reveal">
                 <div class="lg:col-span-8 space-y-3">
-                    <span class="vm-section-label">10 / Comunidad Educativa</span>
+                    <span class="vm-section-label">{{ $testBadge }}</span>
                     <h2 class="text-3xl sm:text-5xl lg:text-6xl font-bold text-vm-red tracking-tight">
-                        Lo que Dice Nuestra Gente
+                        {{ $testTitle }}
                     </h2>
                 </div>
                 <div class="lg:col-span-4 text-slate-600 text-base sm:text-lg font-light leading-relaxed">
-                    Testimonios de familias y egresados que han experimentado la transformación formativa del Colegio Villa María.
+                    {{ $testSubtitle }}
                 </div>
             </div>
             <div data-stagger-grid class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                @foreach($activeTestimonials as $testimonial)
                 <div class="vm-card p-8 sm:p-10 space-y-6 flex flex-col justify-between">
                     <div class="space-y-4">
-                        <div class="text-sm text-vm-gold font-bold tracking-widest">★★★★★</div>
-                        <p class="text-slate-600 text-sm sm:text-base italic leading-relaxed">“El nivel de exigencia y calidez humana de los profesores en Villa María le dio a mis hijas la seguridad y disciplina necesarias para ingresar con honores a la universidad.”</p>
+                        <div class="flex items-center gap-1 text-vm-blue">
+                            @for($i = 0; $i < ($testimonial['stars'] ?? 5); $i++)
+                                <x-heroicon-s-star class="w-4 h-4" />
+                            @endfor
+                        </div>
+                        <p class="text-slate-600 text-sm sm:text-base italic leading-relaxed">“{{ $testimonial['quote'] ?? '' }}”</p>
                     </div>
                     <div class="pt-6 border-t border-slate-100">
-                        <p class="font-bold text-vm-red text-sm">Familia Rodríguez Salazar</p>
-                        <p class="text-xs text-slate-500 mt-0.5">Padres de Familia — Promoción 2024</p>
+                        <p class="font-bold text-vm-red text-sm">{{ $testimonial['author'] ?? '' }}</p>
+                        <p class="text-xs text-slate-500 mt-0.5">{{ $testimonial['role'] ?? '' }}</p>
                     </div>
                 </div>
-
-                <div class="vm-card p-8 sm:p-10 space-y-6 flex flex-col justify-between">
-                    <div class="space-y-4">
-                        <div class="text-sm text-vm-gold font-bold tracking-widest">★★★★★</div>
-                        <p class="text-slate-600 text-sm sm:text-base italic leading-relaxed">“La formación STEAM y los laboratorios despertaron mi vocación por la ingeniería. Siempre agradeceré a mi colegio por impulsarme a ser perseverante y líder.”</p>
-                    </div>
-                    <div class="pt-6 border-t border-slate-100">
-                        <p class="font-bold text-vm-red text-sm">Valeria Mendoza Torres</p>
-                        <p class="text-xs text-slate-500 mt-0.5">Egresada y Estudiante Universitaria</p>
-                    </div>
-                </div>
-
-                <div class="vm-card p-8 sm:p-10 space-y-6 flex flex-col justify-between">
-                    <div class="space-y-4">
-                        <div class="text-sm text-vm-gold font-bold tracking-widest">★★★★★</div>
-                        <p class="text-slate-600 text-sm sm:text-base italic leading-relaxed">“Excelente colegio. Mis hijos adoran las actividades deportivas, la disciplina y los valores cristianos que les inculcan día a día en las aulas de Paramonga.”</p>
-                    </div>
-                    <div class="pt-6 border-t border-slate-100">
-                        <p class="font-bold text-vm-red text-sm">Carlos Morales Paredes</p>
-                        <p class="text-xs text-slate-500 mt-0.5">Padre de Familia — Inicial y Primaria</p>
-                    </div>
-                </div>
+                @endforeach
             </div>
         </div>
     </section>
+    @endif
 
     <!-- 14. CTA ADMISIÓN 2026 -->
     <x-cta-admission />

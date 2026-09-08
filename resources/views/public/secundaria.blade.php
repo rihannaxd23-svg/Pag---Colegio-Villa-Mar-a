@@ -4,43 +4,27 @@
 @section('content')
     <x-breadcrumbs :items="['Niveles Educativos' => route('levels'), 'Nivel Secundaria' => '']" />
 
-    <!-- Header Banner -->
-    <section class="py-20 bg-vm-red bg-gradient-to-b from-vm-red-dark via-vm-red/90 to-vm-red-dark text-white relative overflow-hidden">
-        
-        <!-- Imagen de fondo administrable desde Galería con degradado institucional -->
-        <div class="absolute inset-0 pointer-events-none overflow-hidden">
-            @php
-                $bgUrl = $bannerImage?->image_url ?? 'https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?auto=format&fit=crop&w=1920&q=80';
-            @endphp
-            <img src="{{ $bgUrl }}" alt="{{ $bannerImage?->title ?? 'Nivel Secundaria — Colegio Villa María' }}" class="w-full h-full object-cover opacity-50 scale-105 filter brightness-90">
-            <div class="absolute inset-0 bg-gradient-to-t from-vm-red-dark/95 via-vm-red/60 to-vm-red-dark/85"></div>
-            <div class="absolute -top-32 -left-32 w-[500px] h-[500px] bg-gradient-to-br from-vm-red/20 via-vm-red-dark/10 to-transparent rounded-full blur-[120px] pointer-events-none"></div>
-            <div class="absolute -bottom-32 -right-32 w-[500px] h-[500px] bg-white/10 rounded-full blur-[100px] pointer-events-none"></div>
-        </div>
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="max-w-3xl space-y-4 reveal">
-                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/30 text-white text-xs font-black uppercase tracking-widest">
-                    Educación Secundaria • 12 a 17 Años
-                </span>
-                <h1 class="text-4xl sm:text-6xl font-black tracking-tight uppercase">Nivel Secundaria</h1>
-                <p class="text-slate-200 text-lg sm:text-xl font-light leading-relaxed">
-                    Formamos jóvenes líderes con visión global, excelencia académica y valores sólidos que les permiten afrontar con éxito el ingreso a las mejores universidades del país.
-                </p>
-                <div class="pt-4 flex flex-wrap gap-4">
-                    <a href="{{ route('admissions') }}" class="px-6 py-3.5 rounded-xl bg-vm-red hover:bg-vm-red-dark text-white text-xs font-bold uppercase tracking-wider transition-all transform hover:-translate-y-0.5 shadow-lg shadow-vm-red/30">
-                        Postular a Secundaria
-                    </a>
-                    <a href="{{ route('contact') }}" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors border border-white/20">
-                        Agendar Visita Guiada
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
+        <!-- Header Banner Estandarizado -->
+    @php
+        $bannerSetting = $siteSettings['banner_secundaria']->value ?? ($settings['banner_secundaria']->value ?? null);
+        $bgUrl = $bannerSetting
+            ? (str_starts_with($bannerSetting, 'http') ? $bannerSetting : asset('storage/' . $bannerSetting))
+            : ($bannerImage?->image_url ?? ($level?->cover_image ? $level->cover_image_url : 'https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?auto=format&fit=crop&w=1920&q=80'));
+        $headerBadge = $siteSettings['secundaria_banner_badge']->value ?? ($settings['secundaria_banner_badge']->value ?? 'Educación Secundaria • 12 a 17 Años');
+        $headerTitle = $siteSettings['secundaria_banner_title']->value ?? ($settings['secundaria_banner_title']->value ?? 'Nivel Secundaria');
+        $headerDesc  = $siteSettings['secundaria_banner_desc']->value ?? ($settings['secundaria_banner_desc']->value ?? 'Formamos jóvenes líderes con alta exigencia académica, mentalidad investigadora y sólida preparación para el ingreso universitario.');
+    @endphp
+    <x-banner-header 
+        :title="$headerTitle"
+        :badge="$headerBadge"
+        :description="$headerDesc"
+        :bg-url="$bgUrl"
+        :bg-alt="$bannerImage?->title ?? $headerTitle"
+    />
 
     <!-- Propuesta y Pilares de Aprendizaje -->
-    <section class="py-20 bg-vm-red/[0.08] text-slate-900 relative overflow-hidden">
-        <div class="absolute -top-32 -right-32 w-[500px] h-[500px] bg-vm-red/5 rounded-full blur-[120px] pointer-events-none"></div>
+    <section class="py-20 bg-vm-blue-vivid/[0.06] text-slate-900 relative overflow-hidden">
+        <div class="absolute -top-32 -right-32 w-[500px] h-[500px] bg-vm-blue-vivid/5 rounded-full blur-[120px] pointer-events-none"></div>
         <div class="absolute -bottom-32 -left-32 w-[450px] h-[450px] bg-vm-blue-light/30 rounded-full blur-[100px] pointer-events-none"></div>
         <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
 
@@ -111,51 +95,91 @@
                     <h3 class="text-3xl font-bold text-vm-red tracking-tight">De la Exploración a la Especialización</h3>
                     <p class="text-slate-500 text-sm">Cada etapa tiene objetivos claros de desarrollo académico, personal y vocacional que preparan a los estudiantes para el acceso a la educación superior.</p>
                 </div>
+
+                @php
+                    $cycles = $level?->cycles ?? [
+                        [
+                            'badge' => '1° y 2° Año',
+                            'title' => 'Ciclo VI — Adaptación',
+                            'description' => 'Transición desde Primaria, consolidación del pensamiento abstracto, introducción a las áreas técnico-científicas, inglés intermedio Cambridge e inicio del proyecto de vida personal.',
+                            'icon' => 'cpu-chip'
+                        ],
+                        [
+                            'badge' => '3° y 4° Año',
+                            'title' => 'Ciclo VII — Consolidación',
+                            'description' => 'Preparación preuniversitaria intensiva, inglés avanzado, robótica, liderazgo escolar, participación en olimpiadas de matemáticas y ciencias, talleres vocacionales y visitas a universidades.',
+                            'icon' => 'rocket-launch'
+                        ],
+                        [
+                            'badge' => '5° Año',
+                            'title' => 'Ciclo VII — Egreso',
+                            'description' => 'Simulacros de examen de admisión universitaria, proyecto de investigación científica, inglés nivel C1, tutoría personalizada de postulación universitaria y ceremonia de promoción.',
+                            'icon' => 'academic-cap'
+                        ]
+                    ];
+                @endphp
+
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <div class="vm-card p-8 space-y-4">
-                        <div class="vm-icon-badge vm-icon-red text-2xl">🧠</div>
-                        <span class="vm-badge">1° y 2° Año</span>
-                        <h4 class="text-xl font-bold text-vm-red">Ciclo VI — Adaptación</h4>
-                        <p class="text-slate-600 text-sm leading-relaxed">Transición desde Primaria, consolidación del pensamiento abstracto, introducción a las áreas técnico-científicas, inglés intermedio Cambridge e inicio del proyecto de vida personal.</p>
-                    </div>
-                    <div class="vm-card p-8 space-y-4">
-                        <div class="vm-icon-badge vm-icon-blue text-2xl">🚀</div>
-                        <span class="vm-badge vm-badge-blue">3° y 4° Año</span>
-                        <h4 class="text-xl font-bold text-vm-red">Ciclo VII — Consolidación</h4>
-                        <p class="text-slate-600 text-sm leading-relaxed">Preparación preuniversitaria intensiva, inglés avanzado, robótica, liderazgo escolar, participación en olimpiadas de matemáticas y ciencias, talleres vocacionales y visitas a universidades.</p>
-                    </div>
-                    <div class="vm-card p-8 space-y-4">
-                        <div class="vm-icon-badge vm-icon-gold text-2xl">🎓</div>
-                        <span class="vm-badge vm-badge-gold">5° Año</span>
-                        <h4 class="text-xl font-bold text-vm-red">Ciclo VII — Egreso</h4>
-                        <p class="text-slate-600 text-sm leading-relaxed">Simulacros de examen de admisión universitaria, proyecto de investigación científica, inglés nivel C1, tutoría personalizada de postulación universitaria y ceremonia de promoción.</p>
-                    </div>
+                    @foreach($cycles as $idx => $cycle)
+                        <div class="vm-card p-8 space-y-4">
+                            <div class="vm-icon-badge {{ $idx === 0 ? 'vm-icon-red' : 'vm-icon-blue' }}">
+                                @php $iconName = $cycle['icon'] ?? ''; @endphp
+                                @if($iconName === 'cpu-chip')
+                                    <x-heroicon-o-cpu-chip class="w-6 h-6" />
+                                @elseif($iconName === 'rocket-launch')
+                                    <x-heroicon-o-rocket-launch class="w-6 h-6" />
+                                @elseif($iconName === 'academic-cap')
+                                    <x-heroicon-o-academic-cap class="w-6 h-6" />
+                                @elseif($iconName === 'book-open')
+                                    <x-heroicon-o-book-open class="w-6 h-6" />
+                                @elseif($iconName === 'beaker')
+                                    <x-heroicon-o-beaker class="w-6 h-6" />
+                                @elseif($iconName === 'flag')
+                                    <x-heroicon-o-flag class="w-6 h-6" />
+                                @elseif($iconName === 'arrow-trending-up')
+                                    <x-heroicon-o-arrow-trending-up class="w-6 h-6" />
+                                @elseif($iconName === 'paint-brush')
+                                    <x-heroicon-o-paint-brush class="w-6 h-6" />
+                                @elseif($iconName === 'face-smile')
+                                    <x-heroicon-o-face-smile class="w-6 h-6" />
+                                @elseif($iconName === 'user')
+                                    <x-heroicon-o-user class="w-6 h-6" />
+                                @else
+                                    <x-heroicon-o-sparkles class="w-6 h-6" />
+                                @endif
+                            </div>
+                            <span class="vm-badge {{ $idx === 0 ? '' : 'vm-badge-blue' }}">{{ $cycle['badge'] ?? '' }}</span>
+                            <h4 class="text-xl font-bold text-vm-red">{{ $cycle['title'] ?? '' }}</h4>
+                            <p class="text-slate-600 text-sm leading-relaxed">{{ $cycle['description'] ?? '' }}</p>
+                        </div>
+                    @endforeach
                 </div>
             </div>
 
             <!-- Dark Card -->
+            @php
+                $stats = $level?->stats ?? [
+                    ['value' => '100%', 'label' => 'Ingreso Universitario'],
+                    ['value' => 'B2+', 'label' => 'Nivel Inglés Egreso'],
+                    ['value' => '+50', 'label' => 'Años Formando Líderes'],
+                    ['value' => 'Lima', 'label' => 'Convenios Universitarios'],
+                ];
+                $darkBadge = $level?->dark_card_badge ?: 'Nuestros Egresados Hablan por Nosotros';
+                $darkTitle = $level?->dark_card_title ?: '100% de Ingreso a la Educación Superior';
+                $darkDesc = $level?->dark_card_desc ?: 'El 100% de los egresados de Villa María ingresa a universidades e institutos de educación superior, con presencia destacada en la Universidad Nacional Mayor de San Marcos, Universidad Nacional de Ingeniería, Pontificia Universidad Católica del Perú y universidades internacionales.';
+            @endphp
             <div class="vm-card p-8 sm:p-12 bg-gradient-to-br from-slate-900 to-vm-red-dark text-white reveal relative overflow-hidden">
                 <div class="relative z-10 max-w-3xl space-y-6">
-                    <span class="inline-block text-xs font-bold text-red-300 uppercase tracking-widest">Nuestros Egresados Hablan por Nosotros</span>
-                    <h3 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">100% de Ingreso a la Educación Superior</h3>
-                    <p class="text-slate-300 text-base leading-relaxed">El 100% de los egresados de Villa María ingresa a universidades e institutos de educación superior, con presencia destacada en la Universidad Nacional Mayor de San Marcos, Universidad Nacional de Ingeniería, Pontificia Universidad Católica del Perú y universidades internacionales.</p>
+                    <span class="inline-block text-xs font-bold text-red-300 uppercase tracking-widest">{{ $darkBadge }}</span>
+                    <h3 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">{{ $darkTitle }}</h3>
+                    <p class="text-slate-300 text-base leading-relaxed">{{ $darkDesc }}</p>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 text-center">
-                        <div class="p-4 rounded-xl bg-white/10 border border-white/10 backdrop-blur-xs">
-                            <span class="block text-2xl font-black text-white" data-counter>100%</span>
-                            <span class="text-xs text-slate-300 font-medium">Ingreso Universitario</span>
-                        </div>
-                        <div class="p-4 rounded-xl bg-white/10 border border-white/10 backdrop-blur-xs">
-                            <span class="block text-2xl font-black text-white" data-counter>B2+</span>
-                            <span class="text-xs text-slate-300 font-medium">Nivel Inglés Egreso</span>
-                        </div>
-                        <div class="p-4 rounded-xl bg-white/10 border border-white/10 backdrop-blur-xs">
-                            <span class="block text-2xl font-black text-white" data-counter>+50</span>
-                            <span class="text-xs text-slate-300 font-medium">Años Formando Líderes</span>
-                        </div>
-                        <div class="p-4 rounded-xl bg-white/10 border border-white/10 backdrop-blur-xs">
-                            <span class="block text-2xl font-black text-white" data-counter>Lima</span>
-                            <span class="text-xs text-slate-300 font-medium">Convenios Universitarios</span>
-                        </div>
+                        @foreach($stats as $st)
+                            <div class="p-4 rounded-xl bg-white/10 border border-white/10 backdrop-blur-xs">
+                                <span class="block text-2xl font-black text-white" data-counter>{{ $st['value'] ?? '' }}</span>
+                                <span class="text-xs text-slate-300 font-medium">{{ $st['label'] ?? '' }}</span>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
             </div>

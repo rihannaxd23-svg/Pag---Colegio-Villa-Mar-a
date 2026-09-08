@@ -36,10 +36,10 @@
                     <div class="p-5 space-y-2">
                         <h4 class="font-bold text-sm text-slate-900">{{ $course->title }}</h4>
                         @if ($course->schedule)
-                            <p class="text-[11px] text-slate-500 font-medium">📅 {{ $course->schedule }}</p>
+                            <p class="text-[11px] text-slate-500 font-medium"><x-heroicon-o-calendar-days class="w-3.5 h-3.5 inline mr-1 text-slate-400" /> {{ $course->schedule }}</p>
                         @endif
                         @if ($course->duration)
-                            <p class="text-[11px] text-slate-500 font-medium">⏱ {{ $course->duration }}</p>
+                            <p class="text-[11px] text-slate-500 font-medium"><x-heroicon-o-clock class="w-3.5 h-3.5 inline mr-1 text-slate-400" /> {{ $course->duration }}</p>
                         @endif
                         @if ($course->description)
                             <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">{{ $course->description }}</p>

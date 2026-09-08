@@ -1,4 +1,4 @@
-﻿@extends('layouts.admin')
+@extends('layouts.admin')
 
 @section('title', 'Nuevo Nivel Educativo')
 @section('header', 'Crear Nivel Educativo')
@@ -47,6 +47,110 @@
                     <input type="checkbox" name="is_active" value="1" {{ old('is_active', true) ? 'checked' : '' }} class="w-4 h-4 rounded border-slate-300 text-vm-red focus:ring-vm-red">
                     <span>Nivel activo y visible en la web</span>
                 </label>
+            </div>
+
+            <!-- Ciclos / Etapas de Aprendizaje -->
+            <div class="space-y-4 sm:col-span-2 pt-4 border-t border-slate-100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800">Ciclos / Etapas de Aprendizaje</h3>
+                        <p class="text-xs text-slate-500">Tarjetas de grupos de edad o ciclos mostradas en la página del nivel.</p>
+                    </div>
+                </div>
+
+                @php
+                    $cycles = old('cycles', [
+                        ['badge' => '', 'title' => '', 'description' => '', 'icon' => ''],
+                        ['badge' => '', 'title' => '', 'description' => '', 'icon' => ''],
+                        ['badge' => '', 'title' => '', 'description' => '', 'icon' => ''],
+                    ]);
+                    while(count($cycles) < 3) {
+                        $cycles[] = ['badge' => '', 'title' => '', 'description' => '', 'icon' => ''];
+                    }
+                @endphp
+
+                <div class="space-y-4">
+                    @foreach($cycles as $i => $cycle)
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/80 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-vm-red uppercase tracking-wider">Etapa / Ciclo #{{ $i + 1 }}</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Badge / Edad (ej. "3 Años" o "1° y 2° Grado")</label>
+                                    <input type="text" name="cycles[{{ $i }}][badge]" value="{{ $cycle['badge'] ?? '' }}" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-sm text-slate-900 focus:ring-2 focus:ring-vm-red focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Título del Ciclo (ej. "Pequeños Exploradores")</label>
+                                    <input type="text" name="cycles[{{ $i }}][title]" value="{{ $cycle['title'] ?? '' }}" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-sm text-slate-900 focus:ring-2 focus:ring-vm-red focus:outline-none">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Descripción</label>
+                                    <textarea name="cycles[{{ $i }}][description]" rows="2" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-sm text-slate-900 focus:ring-2 focus:ring-vm-red focus:outline-none">{{ $cycle['description'] ?? '' }}</textarea>
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nombre de Ícono Heroicon (opcional, ej. "face-smile", "paint-brush", "rocket-launch", "book-open", "cpu-chip")</label>
+                                    <input type="text" name="cycles[{{ $i }}][icon]" value="{{ $cycle['icon'] ?? '' }}" placeholder="book-open" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-sm text-slate-900 focus:ring-2 focus:ring-vm-red focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <!-- Tarjeta Oscura / Resultados / Infraestructura -->
+            <div class="space-y-4 sm:col-span-2 pt-4 border-t border-slate-100">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-800">Tarjeta Oscura de Destacados / Infraestructura</h3>
+                    <p class="text-xs text-slate-500">Banner oscuro con métricas y logros específicos del nivel.</p>
+                </div>
+
+                <div class="p-4 bg-slate-900 text-white rounded-xl space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Badge Superior</label>
+                            <input type="text" name="dark_card_badge" value="{{ old('dark_card_badge') }}" placeholder="Ej: Espacios Seguros y Confortables" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:ring-2 focus:ring-vm-red focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Título Principal</label>
+                            <input type="text" name="dark_card_title" value="{{ old('dark_card_title') }}" placeholder="Ej: Ambientes Diseñados para la Primera Infancia" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:ring-2 focus:ring-vm-red focus:outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Descripción</label>
+                            <textarea name="dark_card_desc" rows="3" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:ring-2 focus:ring-vm-red focus:outline-none">{{ old('dark_card_desc') }}</textarea>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-200 mb-2 uppercase tracking-wider">4 Estadísticas / Métricas Destacadas</label>
+                        @php
+                            $stats = old('stats', [
+                                ['value' => '', 'label' => ''],
+                                ['value' => '', 'label' => ''],
+                                ['value' => '', 'label' => ''],
+                                ['value' => '', 'label' => ''],
+                            ]);
+                            while(count($stats) < 4) {
+                                $stats[] = ['value' => '', 'label' => ''];
+                            }
+                        @endphp
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                            @foreach($stats as $si => $stat)
+                                <div class="p-3 bg-slate-800/80 rounded-lg border border-slate-700/60 space-y-2">
+                                    <span class="text-[10px] font-bold text-red-400 uppercase">Métrica #{{ $si + 1 }}</span>
+                                    <div>
+                                        <label class="block text-[10px] text-slate-400">Valor (ej: 100%, 1:15, 6)</label>
+                                        <input type="text" name="stats[{{ $si }}][value]" value="{{ $stat['value'] ?? '' }}" class="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs text-white focus:ring-1 focus:ring-vm-red focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] text-slate-400">Etiqueta (ej: Aulas Climatizadas)</label>
+                                        <input type="text" name="stats[{{ $si }}][label]" value="{{ $stat['label'] ?? '' }}" class="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs text-white focus:ring-1 focus:ring-vm-red focus:outline-none">
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 

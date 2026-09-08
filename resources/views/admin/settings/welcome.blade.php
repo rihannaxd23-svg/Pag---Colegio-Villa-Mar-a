@@ -36,10 +36,10 @@
             {{-- Preview --}}
             <div class="shrink-0">
                 <div class="w-44 h-52 rounded-2xl overflow-hidden border-2 border-vm-red bg-slate-100 flex items-center justify-center shadow-md">
-                    @php $photoVal = $settings['welcome_person_photo']->value ?? null; @endphp
+                    @php $photoVal = \App\Models\SiteSetting::get('welcome_person_photo'); @endphp
                     @if($photoVal)
                         <img id="preview-welcome-photo"
-                             src="{{ str_starts_with($photoVal, 'http') ? $photoVal : asset('storage/' . $photoVal) }}"
+                             src="{{ $photoVal }}"
                              alt="Foto Directora"
                              class="w-full h-full object-cover">
                     @else
@@ -132,6 +132,26 @@
                       class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-vm-red focus:bg-white transition-all resize-none"
                       placeholder="Ej: Bienvenidos a nuestra comunidad educativa. En el Colegio Villa María...">{{ old('welcome_person_message', $settings['welcome_person_message']->value ?? '') }}</textarea>
             <p class="text-[11px] text-slate-400">Máximo 2000 caracteres. Redacta en primera persona para mayor cercanía.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2">
+            <div class="space-y-1.5">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Texto del Botón de Acción</label>
+                <input type="text"
+                       name="welcome_cta_text"
+                       value="{{ old('welcome_cta_text', $settings['welcome_cta_text']->value ?? 'Ver Propuesta Educativa') }}"
+                       class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-vm-red focus:bg-white transition-all"
+                       placeholder="Ej: Ver Propuesta Educativa">
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Enlace del Botón de Acción</label>
+                <input type="text"
+                       name="welcome_cta_url"
+                       value="{{ old('welcome_cta_url', $settings['welcome_cta_url']->value ?? '/conocenos') }}"
+                       class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-vm-red focus:bg-white transition-all"
+                       placeholder="Ej: /conocenos">
+            </div>
         </div>
     </div>
 

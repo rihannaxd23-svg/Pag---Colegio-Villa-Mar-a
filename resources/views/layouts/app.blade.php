@@ -30,10 +30,14 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 
+    <!-- Swiper.js via CDN (Slider Hero & Galerías) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
     <!-- Vite Assets -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-full flex flex-col font-sans text-slate-800 antialiased bg-slate-50 selection:bg-vm-red selection:text-white relative">
+<body class="min-h-full flex flex-col font-sans text-slate-800 antialiased bg-slate-50 selection:bg-vm-red selection:text-white relative overflow-x-hidden">
        <!-- Preloader de Bienvenida Premium -->
     <div id="vm-preloader" class="fixed inset-0 z-[9999] flex flex-col items-center justify-center text-slate-900 transition-opacity duration-700 pointer-events-auto bg-gradient-to-b from-white via-blue-50 to-white">
         <div class="flex flex-col items-center space-y-6">
@@ -101,5 +105,8 @@
 
     <!-- Footer Reutilizable -->
     <x-footer />
+
+    <!-- Botón Flotante de WhatsApp -->
+    <x-whatsapp-button />
 </body>
 </html>

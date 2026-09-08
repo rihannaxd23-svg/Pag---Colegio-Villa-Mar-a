@@ -33,7 +33,7 @@
 
     <div class="mt-4 flex items-center gap-1.5">
         <span class="w-10 h-1 bg-vm-red rounded-full"></span>
-        <span class="w-2.5 h-1 bg-vm-gold rounded-full"></span>
+        <span class="w-2.5 h-1 bg-vm-blue rounded-full"></span>
     </div>
 </div>
 

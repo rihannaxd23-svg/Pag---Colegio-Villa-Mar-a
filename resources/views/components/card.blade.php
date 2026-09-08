@@ -11,14 +11,12 @@
     $badgeColors = [
         'red'  => 'vm-badge',
         'blue' => 'vm-badge vm-badge-blue',
-        'gold' => 'vm-badge vm-badge-gold',
     ];
     $badgeClass = $badgeColors[$badgeColor] ?? $badgeColors['red'];
 
     $iconColors = [
         'red'  => 'vm-icon-red',
         'blue' => 'vm-icon-blue',
-        'gold' => 'vm-icon-gold',
         'green'=> 'vm-icon-green',
     ];
     $iconClass = $iconColors[$iconColor] ?? $iconColors['red'];

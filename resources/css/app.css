@@ -9,49 +9,51 @@
 @theme {
     --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-    /* ── Rojo Ladrillo Suave / Cálido — Principal: títulos, encabezados, CTAs ── */
-    --color-vm-red:       #A8423E;   /* Rojo Ladrillo Suave — principal institucional */
-    --color-vm-red-dark:  #8B3330;   /* Rojo Ladrillo Profundo — hover oscuro de botones */
-    --color-vm-red-light: #F9EBEA;   /* Fondo suave cálido — badges, tags sutiles */
-    --color-vm-red-mid:   #C85A55;   /* Rojo Acento Claro — hover y CTAs secundarios */
+    /* ── Rojo Vivo Institucional (Estilo Bandera) ── */
+    --color-vm-red:       #ED1C24;
+    --color-vm-red-dark:  #B00E14;
+    --color-vm-red-light: #FDEDED;
+    --color-vm-red-mid:   #F23B41;
 
-    /* ── Azul Pizarra Profundo — Hero, Footer, Topbar, Navbar, Contrastes ── */
-    --color-vm-blue:       #1E3148;  /* Azul Pizarra Profundo — tono base oscuro */
-    --color-vm-blue-dark:  #142233;  /* Azul Pizarra Sombra — hover oscuro y fondos profundos */
-    --color-vm-blue-light: #EAEFF4;  /* Gris Claro de Transición — separadores, bordes y fondos */
+    /* ── Azul Vivo Institucional ── */
+    --color-vm-blue:       #0A1B63;
+    --color-vm-blue-dark:  #061142;
+    --color-vm-blue-light: #F0F4FC;
+    --color-vm-blue-vivid: #1040B0;
 
-    /* ── Azul Pizarra / Blanco Hueso / Crema Institucional ── */
-    --color-vm-navy:  #1E3148;       /* Slate / Navy institucional alineado */
-    --color-vm-white: #FAFAFA;       /* Blanco Hueso / Nieve */
-    --color-vm-cream: #FBF7F2;       /* Crema muy suave institucional para fondos */
+    /* ── Azul / Blanco / Crema Institucional ── */
+    --color-vm-navy:  #0A1B63;
+    --color-vm-white: #FFFFFF;
+    --color-vm-cream: #F7F8FC;
 }
 
-/* ── UTILIDADES DIRECTAS Y GRADIENTES INSTITUCIONALES (Azul Pizarra & Rojo Ladrillo) ── */
-.bg-vm-blue       { background-color: #1E3148 !important; }
-.bg-vm-blue-dark  { background-color: #142233 !important; }
-.bg-vm-blue-light { background-color: #EAEFF4 !important; }
-.bg-vm-navy       { background-color: #1E3148 !important; }
-.bg-vm-red        { background-color: #A8423E !important; }
-.bg-vm-red-dark   { background-color: #8B3330 !important; }
-.bg-vm-red-mid    { background-color: #C85A55 !important; }
-.bg-vm-red-light  { background-color: #F9EBEA !important; }
-.bg-vm-cream      { background-color: #FBF7F2 !important; }
+/* ── UTILIDADES DIRECTAS Y GRADIENTES INSTITUCIONALES (Azul & Rojo) ── */
+.bg-vm-blue       { background-color: #0A1B63 !important; }
+.bg-vm-blue-dark  { background-color: #061142 !important; }
+.bg-vm-blue-light { background-color: #F0F4FC !important; }
+.bg-vm-blue-vivid { background-color: #1040B0 !important; }
+.bg-vm-navy       { background-color: #0A1B63 !important; }
+.bg-vm-red        { background-color: #ED1C24 !important; }
+.bg-vm-red-dark   { background-color: #B00E14 !important; }
+.bg-vm-red-mid    { background-color: #F23B41 !important; }
+.bg-vm-red-light  { background-color: #FDEDED !important; }
+.bg-vm-cream      { background-color: #F7F8FC !important; }
 
-.text-vm-blue      { color: #1E3148 !important; }
-.text-vm-blue-dark { color: #142233 !important; }
-.text-vm-navy      { color: #1E3148 !important; }
-.text-vm-red       { color: #A8423E !important; }
-.text-vm-red-dark  { color: #8B3330 !important; }
-.text-vm-red-mid   { color: #C85A55 !important; }
-.text-vm-cream     { color: #FBF7F2 !important; }
+.text-vm-blue      { color: #0A1B63 !important; }
+.text-vm-blue-dark { color: #061142 !important; }
+.text-vm-navy      { color: #0A1B63 !important; }
+.text-vm-red       { color: #ED1C24 !important; }
+.text-vm-red-dark  { color: #B00E14 !important; }
+.text-vm-red-mid   { color: #F23B41 !important; }
+.text-vm-cream     { color: #F7F8FC !important; }
 
-.border-vm-cream   { border-color: #FBF7F2 !important; }
-.border-vm-blue      { border-color: #1E3148 !important; }
-.border-vm-blue-dark { border-color: #142233 !important; }
-.border-vm-navy      { border-color: #1E3148 !important; }
-.border-vm-red       { border-color: #A8423E !important; }
-.border-vm-red-dark  { border-color: #8B3330 !important; }
-.border-vm-red-mid   { border-color: #C85A55 !important; }
+.border-vm-cream   { border-color: #F7F8FC !important; }
+.border-vm-blue      { border-color: #0A1B63 !important; }
+.border-vm-blue-dark { border-color: #061142 !important; }
+.border-vm-navy      { border-color: #0A1B63 !important; }
+.border-vm-red       { border-color: #ED1C24 !important; }
+.border-vm-red-dark  { border-color: #B00E14 !important; }
+.border-vm-red-mid   { border-color: #F23B41 !important; }
 
 
 
@@ -193,15 +195,9 @@ a[href*="admision"]:hover,
    Referencia: estilo Virtus Academy / cards con shadow difusa
    ═══════════════════════════════════════════════════════════════ */
 
-/* ── Acento Dorado (tercer color institucional) ── */
-.bg-vm-gold        { background-color: #C99A3B !important; }
-.bg-vm-gold-light  { background-color: #FBF3E2 !important; }
-.text-vm-gold      { color: #C99A3B !important; }
-.border-vm-gold    { border-color: #C99A3B !important; }
-
 body {
-    background-color: #FAFAFA;
-    background-image: radial-gradient(rgba(168, 66, 62, 0.035) 1px, transparent 1px);
+    background-color: #FFFFFF;
+    background-image: radial-gradient(rgba(237, 28, 36, 0.035) 1px, transparent 1px);
     background-size: 28px 28px;
     overflow-x: clip;
 }
@@ -210,11 +206,11 @@ body {
 .vm-card {
     background-color: #ffffff;
     border-radius: 1rem;
-    border: 1px solid rgba(168, 66, 62, 0.08);
+    border: 1px solid rgba(237, 28, 36, 0.08);
     box-shadow:
-        0 1px 3px  rgba(30, 49, 72, 0.03),
-        0 6px 16px -4px rgba(30, 49, 72, 0.06),
-        0 16px 32px -12px rgba(168, 66, 62, 0.06);
+        0 1px 3px  rgba(10, 27, 99, 0.03),
+        0 6px 16px -4px rgba(10, 27, 99, 0.06),
+        0 16px 32px -12px rgba(237, 28, 36, 0.06);
     transition:
         box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
         transform  0.28s cubic-bezier(0.16, 1, 0.3, 1),
@@ -224,21 +220,21 @@ body {
 
 .vm-card:hover {
     box-shadow:
-        0 4px 12px rgba(30, 49, 72, 0.05),
-        0 16px 32px -8px rgba(30, 49, 72, 0.09),
-        0 28px 56px -14px rgba(168, 66, 62, 0.12);
+        0 4px 12px rgba(10, 27, 99, 0.05),
+        0 16px 32px -8px rgba(10, 27, 99, 0.09),
+        0 28px 56px -14px rgba(237, 28, 36, 0.12);
     transform: translateY(-3px);
-    border-color: rgba(168, 66, 62, 0.20);
+    border-color: rgba(237, 28, 36, 0.20);
 }
 
 /* Variante sin hover lift */
 .vm-card-flat {
     background-color: #ffffff;
     border-radius: 1rem;
-    border: 1px solid rgba(168, 66, 62, 0.08);
+    border: 1px solid rgba(237, 28, 36, 0.08);
     box-shadow:
-        0 1px 3px  rgba(30, 49, 72, 0.03),
-        0 6px 16px -6px rgba(30, 49, 72, 0.06);
+        0 1px 3px  rgba(10, 27, 99, 0.03),
+        0 6px 16px -6px rgba(10, 27, 99, 0.06);
 }
 
 /* ── vm-icon-badge: círculo de ícono pastel ── */
@@ -262,14 +258,13 @@ body {
 }
 
 /* Variantes de color de ícono */
-.vm-icon-red   { background-color: #F9EBEA; color: #A8423E; }
-.vm-icon-blue  { background-color: #E8EFF7; color: #1E3148; }
-.vm-icon-gold  { background-color: #FBF3E2; color: #C99A3B; }
+.vm-icon-red   { background-color: #FDEDED; color: #ED1C24; }
+.vm-icon-blue  { background-color: #EAF0FB; color: #0A1B63; }
 .vm-icon-green { background-color: #E6F5EE; color: #1A7A4A; }
 
 /* ── vm-section-title: encabezado de sección estandarizado ── */
 .vm-section-title {
-    color: #A8423E;
+    color: #ED1C24;
     font-weight: 700;
     letter-spacing: -0.025em;
     line-height: 1.2;
@@ -282,7 +277,7 @@ body {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.15em;
-    color: #A8423E;
+    color: #ED1C24;
 }
 
 /* ── vm-badge: badge dentro de una tarjeta ── */
@@ -296,18 +291,17 @@ body {
     text-transform: uppercase;
     letter-spacing: 0.08em;
     line-height: 1.6;
-    background-color: #F9EBEA;
-    color: #A8423E;
+    background-color: #FDEDED;
+    color: #ED1C24;
 }
-.vm-badge-blue  { background-color: #E8EFF7; color: #1E3148; }
-.vm-badge-gold  { background-color: #FBF3E2; color: #C99A3B; }
-.vm-badge-solid { background-color: #A8423E; color: #ffffff; }
+.vm-badge-blue  { background-color: #EAF0FB; color: #0A1B63; }
+.vm-badge-solid { background-color: #ED1C24; color: #ffffff; }
 
 /* ── Línea divisora de sección con acento rojo ── */
 .vm-section-divider {
     width: 40px;
     height: 3px;
-    background-color: #A8423E;
+    background-color: #ED1C24;
     border-radius: 2px;
     margin-bottom: 1rem;
 }
