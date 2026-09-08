@@ -21,12 +21,14 @@ class Campus extends Model
         'description',
         'cover_image',
         'google_maps_url',
+        'order',
         'is_active',
     ];
 
     protected function casts(): array
     {
         return [
+            'order' => 'integer',
             'is_active' => 'boolean',
         ];
     }
@@ -40,15 +42,8 @@ class Campus extends Model
     {
         return Attribute::make(
             get: function () {
-                if (!$this->cover_image) {
-                    return null;
-                }
-                if (str_starts_with($this->cover_image, 'http')) {
-                    return $this->cover_image;
-                }
-                return Storage::disk('public')->exists($this->cover_image)
-                    ? Storage::disk('public')->url($this->cover_image)
-                    : null;
+                $fallback = 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1200&q=80';
+                return \App\Services\ImageService::url($this->cover_image, $fallback);
             }
         );
     }

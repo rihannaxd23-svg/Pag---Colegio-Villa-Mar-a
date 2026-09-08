@@ -32,15 +32,8 @@ class MediaGallery extends Model
     {
         return Attribute::make(
             get: function () {
-                if (!$this->image_path) {
-                    return null;
-                }
-                if (str_starts_with($this->image_path, 'http')) {
-                    return $this->image_path;
-                }
-                return Storage::disk('public')->exists($this->image_path)
-                    ? Storage::disk('public')->url($this->image_path)
-                    : null;
+                $fallback = 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=80';
+                return \App\Services\ImageService::url($this->image_path, $fallback);
             }
         );
     }

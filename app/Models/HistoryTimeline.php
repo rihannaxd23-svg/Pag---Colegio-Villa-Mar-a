@@ -30,15 +30,8 @@ class HistoryTimeline extends Model
     {
         return Attribute::make(
             get: function () {
-                if (!$this->image) {
-                    return null;
-                }
-                if (str_starts_with($this->image, 'http')) {
-                    return $this->image;
-                }
-                return Storage::disk('public')->exists($this->image)
-                    ? Storage::disk('public')->url($this->image)
-                    : null;
+                $fallback = 'https://images.unsplash.com/photo-1461360370896-922624d12aa1?auto=format&fit=crop&w=1200&q=80';
+                return \App\Services\ImageService::url($this->image, $fallback);
             }
         );
     }

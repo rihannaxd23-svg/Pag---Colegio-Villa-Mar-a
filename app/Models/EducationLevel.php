@@ -18,6 +18,11 @@ class EducationLevel extends Model
         'description',
         'cover_image',
         'features',
+        'cycles',
+        'dark_card_badge',
+        'dark_card_title',
+        'dark_card_desc',
+        'stats',
         'order',
         'is_active',
     ];
@@ -26,6 +31,8 @@ class EducationLevel extends Model
     {
         return [
             'features' => 'array',
+            'cycles' => 'array',
+            'stats' => 'array',
             'is_active' => 'boolean',
             'order' => 'integer',
         ];
@@ -43,15 +50,8 @@ class EducationLevel extends Model
     {
         return Attribute::make(
             get: function () {
-                if (!$this->cover_image) {
-                    return null;
-                }
-                if (str_starts_with($this->cover_image, 'http')) {
-                    return $this->cover_image;
-                }
-                return Storage::disk('public')->exists($this->cover_image)
-                    ? Storage::disk('public')->url($this->cover_image)
-                    : null;
+                $fallback = 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80';
+                return \App\Services\ImageService::url($this->cover_image, $fallback);
             }
         );
     }

@@ -65,23 +65,32 @@ class User extends Authenticatable
     {
         return \Illuminate\Database\Eloquent\Casts\Attribute::make(
             get: function () {
-                if (!$this->avatar) {
-                    return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=002F6C&color=ffffff';
-                }
-                return str_starts_with($this->avatar, 'http')
-                    ? $this->avatar
-                    : \Illuminate\Support\Facades\Storage::disk('public')->url($this->avatar);
+                $defaultAvatar = 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=002F6C&color=ffffff';
+                return \App\Services\ImageService::url($this->avatar, $defaultAvatar);
             }
         );
     }
 
-    public function hasRole(string $slug): bool
+    public function hasRole(string|array $roles): bool
     {
-        return $this->role?->slug === $slug;
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        $userRole = $this->role?->slug;
+        if (!$userRole) {
+            return false;
+        }
+
+        if (is_string($roles)) {
+            $roles = array_map('trim', explode(',', $roles));
+        }
+
+        return in_array($userRole, $roles, true);
     }
 
     public function isAdmin(): bool
     {
-        return in_array($this->role?->slug, ['super-admin', 'admin']);
+        return in_array($this->role?->slug, ['super-admin', 'admin'], true);
     }
 }

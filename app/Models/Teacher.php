@@ -34,12 +34,8 @@ class Teacher extends Model
     {
         return Attribute::make(
             get: function () {
-                if (!$this->photo) {
-                    return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=002F6C&color=ffffff';
-                }
-                return str_starts_with($this->photo, 'http')
-                    ? $this->photo
-                    : Storage::disk('public')->url($this->photo);
+                $defaultPhoto = 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=002F6C&color=ffffff';
+                return \App\Services\ImageService::url($this->photo, $defaultPhoto);
             }
         );
     }

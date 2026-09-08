@@ -36,6 +36,14 @@ class SiteSetting extends Model
     }
 
     /**
+     * Alias para get() con valor cacheado.
+     */
+    public static function getCached(string $key, mixed $default = null): mixed
+    {
+        return static::get($key, $default);
+    }
+
+    /**
      * Guardar o actualizar valor de configuración y refrescar caché.
      */
     public static function set(string $key, mixed $value, string $group = 'general', string $type = 'text', ?string $label = null): self
@@ -64,9 +72,12 @@ class SiteSetting extends Model
     public static function getAllCached(): array
     {
         return Cache::remember('site_settings_all', 3600, function () {
-            return static::all()->mapWithKeys(function ($setting) {
-                return [$setting->key => static::castValue($setting)];
-            })->toArray();
+            $map = [];
+            foreach (static::all() as $setting) {
+                $cast = static::castValue($setting);
+                $map[$setting->key] = new SiteSettingItem($cast, $setting->value, $setting->type);
+            }
+            return $map;
         });
     }
 
@@ -83,16 +94,19 @@ class SiteSetting extends Model
             return filter_var($setting->value, FILTER_VALIDATE_BOOLEAN);
         }
 
-        if ($setting->type === 'image' && $setting->value) {
-            if (str_starts_with($setting->value, 'http')) {
-                return $setting->value;
+        if ($setting->type === 'image') {
+            if (!$default && in_array($setting->key, ['logo_navbar', 'logo_footer', 'login_logo', 'favicon'])) {
+                $default = asset('images/logo-villamaria.png');
             }
+            return \App\Services\ImageService::url($setting->value, $default);
+        }
 
-            if (str_starts_with($setting->value, '/') || str_starts_with($setting->value, 'images/')) {
-                return asset(ltrim($setting->value, '/'));
-            }
-
-            return Storage::disk('public')->url($setting->value);
+        // Para text/textarea: si el valor es cadena vacía o solo espacios,
+        // retornamos null/$default para que el operador ?? en Blade active el fallback.
+        if (in_array($setting->type, ['text', 'textarea'], true)) {
+            return (trim((string) ($setting->value ?? '')) !== '')
+                ? $setting->value
+                : $default;
         }
 
         return $setting->value ?? $default;
