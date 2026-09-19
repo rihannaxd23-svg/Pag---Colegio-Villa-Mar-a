@@ -51,6 +51,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 11. FAQ ACORDEÓN (Admisión)
     initFaqAccordion();
+
+    // 12. Pulido visual para páginas internas
+    initPublicPagePolish();
+
+    // 13. Capa premium de microinteracciones visuales
+    initPremiumMotionLayer();
 });
 
 /**
@@ -379,17 +385,22 @@ function initCardGridStagger() {
         const cards = Array.from(grid.children);
         if (!cards.length) return;
 
-        window.gsap.fromTo(cards, 
-            { autoAlpha: 0, y: 20 }, 
+        window.gsap.fromTo(cards,
+            { autoAlpha: 0, y: 34, scale: 0.96 },
             { 
                 autoAlpha: 1, 
                 y: 0, 
-                duration: 0.6, 
-                stagger: 0.1, 
-                clearProps: "transform",
+                scale: 1,
+                duration: 0.78,
+                stagger: {
+                    each: 0.08,
+                    from: "start"
+                },
+                clearProps: "transform,opacity,visibility",
+                ease: "power3.out",
                 scrollTrigger: {
                     trigger: grid,
-                    start: "top 90%",
+                    start: "top 86%",
                     toggleActions: "play none none none"
                 }
             }
@@ -712,11 +723,203 @@ function initFaqAccordion() {
     });
 }
 
+/**
+ * 12. Mejora visual transversal para vistas publicas.
+ * Añade entrada del banner, reveal automático y tilt sutil en tarjetas.
+ */
+function initPublicPagePolish() {
+    const pageHero = document.querySelector('.vm-page-hero');
+
+    if (pageHero) {
+        const heroCopyItems = pageHero.querySelectorAll('.vm-page-hero-badge, .vm-page-hero-title, .vm-page-hero-description');
+
+        if (!isReducedMotion() && window.gsap && heroCopyItems.length) {
+            window.gsap.fromTo(heroCopyItems,
+                { autoAlpha: 0, y: 24 },
+                {
+                    autoAlpha: 1,
+                    y: 0,
+                    duration: 0.9,
+                    stagger: 0.12,
+                    ease: 'power3.out',
+                    delay: 0.1
+                }
+            );
+        } else {
+            heroCopyItems.forEach(el => {
+                el.style.opacity = '1';
+                el.style.transform = 'none';
+            });
+        }
+    }
+
+    document.querySelectorAll('main section .vm-card:not(.reveal):not(.reveal-left):not(.reveal-right):not(.reveal-scale)').forEach((card, index) => {
+        card.classList.add('reveal-scale');
+        card.classList.add(`delay-${Math.min((index % 5) + 1, 5) * 100}`);
+    });
+
+    document.querySelectorAll('main section h2:not(.reveal):not(.reveal-left), main section h3:not(.reveal):not(.reveal-left)').forEach(heading => {
+        if (!heading.closest('.vm-card')) {
+            heading.classList.add('reveal-left');
+        }
+    });
+
+    initScrollReveal();
+    initCardTilt();
+}
+
+/**
+ * Tilt discreto para tarjetas grandes en desktop.
+ */
+function initCardTilt() {
+    if (isReducedMotion() || !window.matchMedia('(pointer: fine)').matches) return;
+
+    const cards = document.querySelectorAll('.vm-card');
+    cards.forEach(card => {
+        card.classList.add('vm-tilt-ready');
+
+        card.addEventListener('mousemove', event => {
+            const rect = card.getBoundingClientRect();
+            const x = ((event.clientX - rect.left) / rect.width) - 0.5;
+            const y = ((event.clientY - rect.top) / rect.height) - 0.5;
+            const rotateX = Math.max(Math.min(y * -5, 5), -5);
+            const rotateY = Math.max(Math.min(x * 5, 5), -5);
+
+            card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-3px)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = '';
+        });
+    });
+}
+
+/**
+ * Capa premium transversal: entrada de secciones, botones magneticos y profundidad sutil.
+ */
+function initPremiumMotionLayer() {
+    initPremiumSectionReveals();
+    initMagneticActions();
+    initPointerGlow();
+    initHeroPremiumMotion();
+}
+
+function initPremiumSectionReveals() {
+    if (isReducedMotion() || !window.gsap || !window.ScrollTrigger) return;
+
+    const sections = document.querySelectorAll('main > section');
+    sections.forEach(section => {
+        const introItems = section.querySelectorAll('.vm-section-label, .vm-home-label-pill, h1, h2, h3');
+        if (introItems.length) {
+            window.gsap.fromTo(introItems,
+                { autoAlpha: 0, y: 28, filter: 'blur(8px)' },
+                {
+                    autoAlpha: 1,
+                    y: 0,
+                    filter: 'blur(0px)',
+                    duration: 0.9,
+                    stagger: 0.08,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: section,
+                        start: 'top 78%',
+                        toggleActions: 'play none none none'
+                    }
+                }
+            );
+        }
+
+        const media = section.querySelectorAll('img');
+        if (media.length) {
+            window.gsap.fromTo(media,
+                { autoAlpha: 0, scale: 1.04, y: 24 },
+                {
+                    autoAlpha: 1,
+                    scale: 1,
+                    y: 0,
+                    duration: 1.05,
+                    stagger: 0.06,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: section,
+                        start: 'top 82%',
+                        toggleActions: 'play none none none'
+                    }
+                }
+            );
+        }
+    });
+}
+
+function initMagneticActions() {
+    if (isReducedMotion() || !window.matchMedia('(pointer: fine)').matches) return;
+
+    const actions = document.querySelectorAll('a[class*="rounded"], button[class*="rounded"]');
+    actions.forEach(action => {
+        action.classList.add('vm-magnetic-action');
+
+        action.addEventListener('mousemove', event => {
+            const rect = action.getBoundingClientRect();
+            const x = event.clientX - rect.left - rect.width / 2;
+            const y = event.clientY - rect.top - rect.height / 2;
+            action.style.setProperty('--mx', `${x * 0.16}px`);
+            action.style.setProperty('--my', `${y * 0.18}px`);
+        });
+
+        action.addEventListener('mouseleave', () => {
+            action.style.setProperty('--mx', '0px');
+            action.style.setProperty('--my', '0px');
+        });
+    });
+}
+
+function initPointerGlow() {
+    if (isReducedMotion() || !window.matchMedia('(pointer: fine)').matches) return;
+
+    document.querySelectorAll('.vm-card').forEach(card => {
+        card.addEventListener('pointermove', event => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--glow-x', `${event.clientX - rect.left}px`);
+            card.style.setProperty('--glow-y', `${event.clientY - rect.top}px`);
+        });
+    });
+}
+
+function initHeroPremiumMotion() {
+    if (isReducedMotion() || !window.gsap) return;
+
+    const hero = document.getElementById('hero-section');
+    if (!hero) return;
+
+    const nav = document.getElementById('main-navbar');
+    const heroTitle = hero.querySelector('h1');
+    const heroActions = hero.querySelectorAll('a');
+
+    if (nav) {
+        window.gsap.fromTo(nav,
+            { y: -18, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.7, ease: 'power3.out', delay: 0.1 }
+        );
+    }
+
+    if (heroTitle) {
+        window.gsap.fromTo(heroTitle,
+            { letterSpacing: '0.08em', filter: 'blur(10px)' },
+            { letterSpacing: '0em', filter: 'blur(0px)', duration: 1.1, ease: 'power3.out', delay: 0.15 }
+        );
+    }
+
+    if (heroActions.length) {
+        window.gsap.fromTo(heroActions,
+            { autoAlpha: 0, y: 18, scale: 0.96 },
+            { autoAlpha: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.08, ease: 'back.out(1.45)', delay: 0.35 }
+        );
+    }
+}
+
 // Recalcular medidas de ScrollTrigger una vez que todas las imágenes y fuentes carguen completamente
 window.addEventListener('load', () => {
     if (window.ScrollTrigger) {
         window.ScrollTrigger.refresh();
     }
 });
-
-

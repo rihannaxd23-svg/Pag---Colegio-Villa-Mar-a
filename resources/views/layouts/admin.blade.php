@@ -26,16 +26,16 @@
     <!-- Vite Assets -->
     @vite(['resources/css/app.css', 'resources/js/admin.js'])
 </head>
-<body class="min-h-full bg-slate-50 font-sans text-slate-800 antialiased flex flex-col md:flex-row selection:bg-vm-red selection:text-white">
+<body class="admin-shell min-h-full bg-slate-50 font-sans text-slate-800 antialiased flex flex-col md:flex-row selection:bg-vm-red selection:text-white">
     
     <!-- Sidebar Navigation (Oscuro institucional con item activo en ROJO) -->
-    <aside class="w-full md:w-64 bg-vm-blue border-r border-vm-blue-dark shrink-0 flex flex-col justify-between">
+    <aside class="admin-sidebar w-full md:w-64 bg-vm-blue border-r border-vm-blue-dark shrink-0 flex flex-col justify-between">
         <div>
             <!-- Brand -->
             @php
                 $adminSidebarLogo = \App\Models\SiteSetting::get('logo_navbar') ?: asset('images/logo-villamaria.png');
             @endphp
-            <div class="h-20 flex items-center gap-3 px-6 border-b border-white/10 bg-vm-blue-dark/60">
+            <div class="admin-brand h-20 flex items-center gap-3 px-6 border-b border-white/10 bg-vm-blue-dark/60">
                 <img src="{{ $adminSidebarLogo }}"
                      alt="Escudo Colegio Villa María"
                      class="h-10 w-auto object-contain shrink-0">
@@ -46,7 +46,7 @@
             </div>
 
             <!-- Navigation Links -->
-            <nav class="p-4 space-y-1 text-sm font-medium">
+            <nav class="admin-nav p-4 space-y-1 text-sm font-medium">
                 <!-- Dashboard (Todos los roles) -->
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-vm-red text-white shadow-md font-bold' : 'text-slate-300 hover:text-white hover:bg-white/10' }}">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -226,7 +226,7 @@
         </div>
 
         <!-- User Profile Bottom -->
-        <div class="p-4 border-t border-slate-200 bg-[#001433]/90">
+        <div class="admin-userbar p-4 border-t border-slate-200 bg-[#001433]/90">
             <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 truncate">
                     <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-9 h-9 rounded-full object-cover border border-slate-200">
@@ -246,9 +246,9 @@
     </aside>
 
     <!-- Main Content Area (Tema Claro) -->
-    <div class="flex-1 flex flex-col min-w-0 bg-slate-50 overflow-y-auto">
+    <div class="admin-main flex-1 flex flex-col min-w-0 bg-slate-50 overflow-y-auto">
         <!-- Topbar Blanco con Borde Sutil -->
-        <header class="h-20 bg-white border-b border-slate-200 px-6 sm:px-8 flex items-center justify-between sticky top-0 z-40 shadow-xs">
+        <header class="admin-topbar h-20 bg-white border-b border-slate-200 px-6 sm:px-8 flex items-center justify-between sticky top-0 z-40 shadow-xs">
             <div class="flex items-center gap-4">
                 <h1 class="text-xl font-black text-slate-900 tracking-tight">@yield('header', 'Panel Administrativo')</h1>
             </div>
@@ -262,7 +262,7 @@
         </header>
 
         <!-- Flash Notifications -->
-        <div class="p-6 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
+        <div class="admin-content p-6 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
             @if (session('success'))
                 <div class="flex items-center gap-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm shadow-xs animate-fade-in">
                     <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>

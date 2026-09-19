@@ -12,6 +12,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 3. Prevenir múltiples envíos en formularios con indicador de carga
     initAdminFormLoading();
+
+    // 4. Pulido visual automático del panel
+    initAdminPremiumPolish();
 });
 
 /**
@@ -79,5 +82,29 @@ function initAdminFormLoading() {
                 `;
             }
         });
+    });
+}
+
+/**
+ * 4. Pulido visual transversal para tarjetas, tablas y bloques del panel.
+ */
+function initAdminPremiumPolish() {
+    const content = document.querySelector('.admin-content');
+    if (!content) return;
+
+    content.querySelectorAll('[class*="grid"] > .bg-white, [class*="grid"] > .bg-slate-50').forEach((card, index) => {
+        card.classList.add('admin-kpi-card');
+        card.style.animationDelay = `${Math.min(index * 45, 240)}ms`;
+    });
+
+    content.querySelectorAll('table').forEach(table => {
+        const wrapper = table.closest('.overflow-x-auto');
+        if (wrapper) {
+            wrapper.classList.add('rounded-2xl', 'border', 'border-slate-200/80', 'shadow-sm');
+        }
+    });
+
+    document.querySelectorAll('.admin-nav a').forEach((link, index) => {
+        link.style.transitionDelay = `${Math.min(index * 8, 120)}ms`;
     });
 }
