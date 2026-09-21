@@ -25,20 +25,42 @@
 
     <!-- Vite Assets -->
     @vite(['resources/css/app.css', 'resources/js/admin.js'])
+    <style>
+        @media (min-width: 768px) {
+            .admin-shell { height: 100vh; overflow: hidden; }
+            .admin-sidebar { position: sticky; top: 0; height: 100vh; min-height: 0; max-height: 100vh; overflow: hidden; }
+            .admin-sidebar-body { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+            .admin-brand, .admin-userbar { flex: 0 0 auto; }
+            .admin-nav {
+                flex: 1 1 auto;
+                min-height: 0;
+                overflow-y: scroll;
+                overscroll-behavior: contain;
+                scrollbar-width: thin;
+                scrollbar-color: rgba(255, 255, 255, .45) rgba(255, 255, 255, .08);
+            }
+            .admin-nav::-webkit-scrollbar { width: 8px; }
+            .admin-nav::-webkit-scrollbar-track { background: rgba(255, 255, 255, .08); }
+            .admin-nav::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .45); border-radius: 999px; }
+            .admin-main { height: 100vh; min-height: 0; overflow-y: auto; }
+        }
+    </style>
 </head>
 <body class="admin-shell min-h-full bg-slate-50 font-sans text-slate-800 antialiased flex flex-col md:flex-row selection:bg-vm-red selection:text-white">
     
     <!-- Sidebar Navigation (Oscuro institucional con item activo en ROJO) -->
-    <aside class="admin-sidebar w-full md:w-64 bg-vm-blue border-r border-vm-blue-dark shrink-0 flex flex-col justify-between">
-        <div>
+    <aside class="admin-sidebar w-full md:w-64 bg-vm-blue border-r border-vm-blue-dark shrink-0 flex flex-col">
+        <div class="admin-sidebar-body">
             <!-- Brand -->
             @php
                 $adminSidebarLogo = \App\Models\SiteSetting::get('logo_navbar') ?: asset('images/logo-villamaria.png');
             @endphp
-            <div class="admin-brand h-20 flex items-center gap-3 px-6 border-b border-white/10 bg-vm-blue-dark/60">
-                <img src="{{ $adminSidebarLogo }}"
-                     alt="Escudo Colegio Villa María"
-                     class="h-10 w-auto object-contain shrink-0">
+            <div class="admin-brand h-20 flex items-center gap-3 px-5 border-b border-white/10 bg-vm-blue-dark/60">
+                <span class="relative block shrink-0 overflow-hidden" style="width:50px; height:56px;">
+                    <img src="{{ $adminSidebarLogo }}"
+                         alt="Escudo Colegio Villa María"
+                         style="position:absolute; width:105px; height:105px; max-width:none; left:-4px; top:-24px; object-fit:contain;">
+                </span>
                 <div class="flex flex-col">
                     <span class="font-extrabold text-sm text-white tracking-tight leading-tight">Colegio Villa María</span>
                     <span class="text-xs text-slate-300 font-medium">Panel de Administración</span>

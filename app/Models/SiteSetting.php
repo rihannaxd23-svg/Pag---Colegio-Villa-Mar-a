@@ -24,15 +24,10 @@ class SiteSetting extends Model
      */
     public static function get(string $key, mixed $default = null): mixed
     {
-        return Cache::rememberForever("site_setting_{$key}", function () use ($key, $default) {
-            $setting = static::where('key', $key)->first();
+        // El valor de respaldo depende de cada vista; no debe quedar fijado en caché.
+        $setting = Cache::rememberForever("site_setting_{$key}", fn () => static::where('key', $key)->first());
 
-            if (!$setting) {
-                return $default;
-            }
-
-            return static::castValue($setting, $default);
-        });
+        return $setting ? static::castValue($setting, $default) : $default;
     }
 
     /**
@@ -71,14 +66,13 @@ class SiteSetting extends Model
      */
     public static function getAllCached(): array
     {
-        return Cache::remember('site_settings_all', 3600, function () {
-            $map = [];
-            foreach (static::all() as $setting) {
-                $cast = static::castValue($setting);
-                $map[$setting->key] = new SiteSettingItem($cast, $setting->value, $setting->type);
-            }
-            return $map;
-        });
+        $settings = Cache::remember('site_settings_all', 3600, fn () => static::all());
+        $map = [];
+        foreach ($settings as $setting) {
+            $cast = static::castValue($setting);
+            $map[$setting->key] = new SiteSettingItem($cast, $setting->value, $setting->type);
+        }
+        return $map;
     }
 
     /**

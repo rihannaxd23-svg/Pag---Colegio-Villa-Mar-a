@@ -83,11 +83,13 @@
                     ];
                 }
             @endphp
-            <a href="{{ route('home') }}" class="flex items-center gap-4 group shrink-0">
+            <a href="{{ route('home') }}" class="flex items-center gap-3 group shrink-0">
                 @if($navLogoUrl)
-                    <img src="{{ $navLogoUrl }}"
-                         alt="Logo {{ $schoolName }}"
-                         class="h-10 md:h-12 w-auto object-contain group-hover:scale-105 transition-transform duration-200">
+                    <span class="relative block shrink-0 overflow-hidden group-hover:scale-105 transition-transform duration-200" style="width:50px; height:56px;">
+                        <img src="{{ $navLogoUrl }}"
+                             alt="Escudo {{ $schoolName }}"
+                             style="position:absolute; width:105px; height:105px; max-width:none; left:-4px; top:-24px; object-fit:contain;">
+                    </span>
                 @else
                     <div class="w-12 h-12 rounded-xl bg-vm-red flex items-center justify-center text-white font-black text-xl shadow-md group-hover:scale-105 transition-transform duration-200 border-2 border-red-700">
                         VM

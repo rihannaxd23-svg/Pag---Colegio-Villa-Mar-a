@@ -36,22 +36,166 @@
 
     <!-- Vite Assets -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        #vm-preloader {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            padding: 1.5rem;
+            color: #fff;
+            background: radial-gradient(circle at 50% 42%, rgba(237, 28, 36, .18), transparent 35%),
+                        linear-gradient(145deg, #061142 0%, #0a1b63 58%, #071344 100%);
+        }
+        #vm-preloader::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: .28;
+            background-image: radial-gradient(rgba(255, 255, 255, .34) 1px, transparent 1px);
+            background-size: 28px 28px;
+            mask-image: radial-gradient(circle at center, #000 15%, transparent 75%);
+            pointer-events: none;
+        }
+        #vm-preloader::after {
+            content: '';
+            position: absolute;
+            width: min(82vw, 740px);
+            aspect-ratio: 1;
+            border: 1px solid rgba(255, 255, 255, .10);
+            border-radius: 50%;
+            box-shadow: 0 0 0 90px rgba(255, 255, 255, .025), 0 0 0 180px rgba(255, 255, 255, .018);
+            pointer-events: none;
+        }
+        .vm-loader-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: min(100%, 470px);
+            text-align: center;
+        }
+        .vm-loader-badge {
+            margin-bottom: 1.65rem;
+            padding: .42rem .85rem;
+            border: 1px solid rgba(255, 255, 255, .22);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .07);
+            color: #f9b7ba;
+            font-size: .64rem;
+            font-weight: 800;
+            letter-spacing: .23em;
+        }
+        .vm-loader-mark {
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: 154px;
+            height: 154px;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, .24);
+            border-radius: 36px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04));
+            box-shadow: 0 24px 60px rgba(0, 0, 0, .22), inset 0 1px rgba(255, 255, 255, .18);
+            transform: rotate(-4deg);
+        }
+        .vm-loader-mark::after {
+            content: '';
+            position: absolute;
+            inset: -9px;
+            border: 1px solid rgba(237, 28, 36, .42);
+            border-radius: 43px;
+            transform: rotate(8deg);
+            pointer-events: none;
+        }
+        .vm-loader-shield {
+            position: relative;
+            display: block;
+            width: 112px;
+            height: 132px;
+            overflow: hidden;
+            transform: rotate(4deg);
+        }
+        .vm-loader-shield img {
+            position: absolute;
+            top: -54px;
+            left: -18px;
+            width: 245px;
+            height: 245px;
+            max-width: none;
+            object-fit: contain;
+            filter: drop-shadow(0 7px 12px rgba(0, 0, 0, .20));
+        }
+        .vm-loader-rule {
+            width: 34px;
+            height: 3px;
+            margin-bottom: 1.1rem;
+            border-radius: 999px;
+            background: #ed1c24;
+        }
+        .vm-loader-title {
+            margin: 0;
+            font-size: clamp(1.6rem, 5vw, 2.5rem);
+            font-weight: 900;
+            line-height: 1.12;
+            letter-spacing: -.035em;
+        }
+        .vm-loader-subtitle {
+            margin: .65rem 0 0;
+            color: #c8d3ef;
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+        .vm-loader-progress {
+            width: min(100%, 250px);
+            height: 4px;
+            margin-top: 2rem;
+            overflow: hidden;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .20);
+        }
+        #preloader-bar {
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #ed1c24, #ff7a80);
+            transform-origin: left center;
+        }
+        .vm-loader-caption {
+            margin: .75rem 0 0;
+            color: #aebce1;
+            font-size: .68rem;
+            letter-spacing: .06em;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #vm-preloader { display: none !important; }
+        }
+    </style>
 </head>
 <body class="min-h-full flex flex-col font-sans text-slate-800 antialiased bg-slate-50 selection:bg-vm-red selection:text-white relative overflow-x-hidden">
-       <!-- Preloader de Bienvenida Premium -->
-    <div id="vm-preloader" class="fixed inset-0 z-[9999] flex flex-col items-center justify-center text-slate-900 transition-opacity duration-700 pointer-events-auto bg-gradient-to-b from-white via-blue-50 to-white">
-        <div class="flex flex-col items-center space-y-6">
-            <div id="preloader-logo" class="relative flex items-center justify-center">
-                <div class="absolute -inset-16 bg-vm-red/20 rounded-full blur-3xl opacity-70 animate-pulse pointer-events-none"></div>
-                <img src="{{ asset('images/logo-villamaria.png') }}" alt="Escudo Colegio Villa María" class="relative w-56 h-56 sm:w-64 sm:h-64 object-contain drop-shadow-xl">
+    <!-- Pantalla de bienvenida: por encima de los controles flotantes mientras carga. -->
+    <div id="vm-preloader" role="status" aria-label="Cargando Colegio Villa María">
+        <div class="vm-loader-content">
+            <span class="vm-loader-badge">BIENVENIDOS A VILLA MARÍA</span>
+            <div id="preloader-logo" class="vm-loader-mark">
+                <span class="vm-loader-shield">
+                    <img src="{{ asset('images/logo-villamaria.png') }}" alt="Escudo Colegio Villa María" width="245" height="245">
+                </span>
             </div>
-            <div id="preloader-text" class="text-center space-y-2">
-                <h2 class="text-2xl font-black uppercase tracking-widest text-vm-red">Colegio Villa María</h2>
-                <p class="text-xs uppercase tracking-widest text-slate-500 font-bold">Excelencia y Valores • Barranca</p>
+            <div class="vm-loader-rule" aria-hidden="true"></div>
+            <div id="preloader-text">
+                <h2 class="vm-loader-title">Colegio Villa María</h2>
+                <p class="vm-loader-subtitle">Excelencia y valores · Barranca</p>
             </div>
-            <div class="w-48 h-1 bg-slate-200 rounded-full overflow-hidden">
-                <div id="preloader-bar" class="w-full h-full bg-gradient-to-r from-vm-red via-red-400 to-vm-red origin-left"></div>
+            <div class="vm-loader-progress" aria-hidden="true">
+                <div id="preloader-bar"></div>
             </div>
+            <p class="vm-loader-caption">Preparando tu experiencia...</p>
         </div>
     </div>
     <!-- Toasts Flotantes Globales -->

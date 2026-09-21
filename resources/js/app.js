@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /**
  * 1. Preloader de carga con animación de escudo/logo.
- * Se muestra 1 - 1.2 segundos y se guarda en sessionStorage.
+ * Se muestra 5 segundos en la primera visita y 1 segundo en las siguientes cargas.
  */
 function initPreloader() {
     const preloader = document.getElementById('vm-preloader');
@@ -69,7 +69,7 @@ function initPreloader() {
 
     const alreadyPreloaded = sessionStorage.getItem('vm_preloaded') === 'true';
 
-    if (isReducedMotion() || alreadyPreloaded) {
+    if (isReducedMotion()) {
         preloader.style.display = 'none';
         preloader.remove();
         initHeroEntrance(true);
@@ -88,29 +88,31 @@ function initPreloader() {
 
         tl.fromTo('#preloader-logo', 
             { scale: 0.75, opacity: 0 }, 
-            { scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(1.7)' }
+            { scale: 1, opacity: 1, duration: alreadyPreloaded ? 0.25 : 0.6, ease: 'back.out(1.7)' }
         )
         .fromTo('#preloader-bar', 
             { scaleX: 0 }, 
-            { scaleX: 1, duration: 0.8, ease: 'power2.inOut' }, 
-            '-=0.3'
+            { scaleX: 1, duration: alreadyPreloaded ? 0.5 : 4.1, ease: 'power2.inOut' },
+            alreadyPreloaded ? '-=0.1' : '-=0.3'
         )
         .call(() => { preloader.style.pointerEvents = 'none'; })
         .to(preloader, 
-            { opacity: 0, duration: 0.45, ease: 'power2.out' }, 
-            '+=0.2'
+            { opacity: 0, duration: alreadyPreloaded ? 0.2 : 0.45, ease: 'power2.out' },
+            '+=0.15'
         );
     } else {
         // Fallback sin GSAP
+        const fadeDuration = alreadyPreloaded ? 200 : 450;
         setTimeout(() => {
+            preloader.style.transition = `opacity ${fadeDuration}ms ease-out`;
             preloader.style.opacity = '0';
             setTimeout(() => {
                 preloader.style.display = 'none';
                 preloader.remove();
                 sessionStorage.setItem('vm_preloaded', 'true');
                 initHeroEntrance(true);
-            }, 400);
-        }, 1000);
+            }, fadeDuration);
+        }, alreadyPreloaded ? 800 : 4550);
     }
 }
 

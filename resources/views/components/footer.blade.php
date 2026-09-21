@@ -27,11 +27,13 @@
                     $col1Links = is_array($col1Links) ? $col1Links : [];
                     $col2Links = is_array($col2Links) ? $col2Links : [];
                 @endphp
-                <div class="flex items-center gap-4">
+                <div class="flex items-center gap-3">
                     @if($footerLogoUrl)
-                        <img src="{{ $footerLogoUrl }}"
-                             alt="Logo {{ $schoolName }}"
-                             class="h-10 md:h-12 w-auto object-contain">
+                        <span class="relative block shrink-0 overflow-hidden" style="width:50px; height:56px;">
+                            <img src="{{ $footerLogoUrl }}"
+                                 alt="Escudo {{ $schoolName }}"
+                                 style="position:absolute; width:105px; height:105px; max-width:none; left:-4px; top:-24px; object-fit:contain;">
+                        </span>
                     @else
                         <div class="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-vm-red font-black text-xl shadow-md">
                             VM

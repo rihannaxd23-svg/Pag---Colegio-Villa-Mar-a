@@ -23,7 +23,7 @@
             <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Logo Navbar / Cabecera</label>
                 <div class="h-32 rounded-xl bg-white border border-slate-200 flex items-center justify-center p-2 overflow-hidden relative group shadow-2xs">
-                    <img id="preview-logo-navbar" src="{{ \App\Models\SiteSetting::get('logo_navbar', 'https://placehold.co/300x150?text=Sin+Logo+Navbar') }}" alt="Logo Navbar" class="max-h-full max-w-full object-contain">
+                    <img id="preview-logo-navbar" src="{{ \App\Models\SiteSetting::get('logo_navbar', asset('images/logo-villamaria.png')) }}" alt="Logo Navbar" class="max-h-full max-w-full object-contain">
                 </div>
                 <input type="file" name="logo_navbar" data-preview="preview-logo-navbar" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-vm-red file:text-white hover:file:bg-vm-red-dark file:cursor-pointer cursor-pointer">
                 <p class="text-[11px] text-slate-400">Recomendado PNG/SVG con transparencia (máx. 2MB)</p>
@@ -33,7 +33,7 @@
             <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Logo Footer / Pie</label>
                 <div class="h-32 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center p-2 overflow-hidden relative group shadow-2xs">
-                    <img id="preview-logo-footer" src="{{ \App\Models\SiteSetting::get('logo_footer', 'https://placehold.co/300x150?text=Sin+Logo+Footer') }}" alt="Logo Footer" class="max-h-full max-w-full object-contain">
+                    <img id="preview-logo-footer" src="{{ \App\Models\SiteSetting::get('logo_footer', asset('images/logo-villamaria.png')) }}" alt="Logo Footer" class="max-h-full max-w-full object-contain">
                 </div>
                 <input type="file" name="logo_footer" data-preview="preview-logo-footer" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-vm-red file:text-white hover:file:bg-vm-red-dark file:cursor-pointer cursor-pointer">
                 <p class="text-[11px] text-slate-400">Recomendado PNG/SVG fondo oscuro (máx. 2MB)</p>
@@ -43,7 +43,7 @@
             <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Favicon del Navegador</label>
                 <div class="h-32 rounded-xl bg-white border border-slate-200 flex items-center justify-center p-2 overflow-hidden relative group shadow-2xs">
-                    <img id="preview-favicon" src="{{ \App\Models\SiteSetting::get('favicon', 'https://placehold.co/100x100?text=Favicon') }}" alt="Favicon" class="w-12 h-12 object-contain">
+                    <img id="preview-favicon" src="{{ \App\Models\SiteSetting::get('favicon', asset('images/logo-villamaria.png')) }}" alt="Favicon" class="w-12 h-12 object-contain">
                 </div>
                 <input type="file" name="favicon" data-preview="preview-favicon" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-vm-red file:text-white hover:file:bg-vm-red-dark file:cursor-pointer cursor-pointer">
                 <p class="text-[11px] text-slate-400">Formato ICO, PNG cuadrado (64x64 px)</p>
@@ -58,7 +58,7 @@
             </div>
             
             <div class="h-48 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shadow-2xs">
-                <img id="preview-hero-main" src="{{ \App\Models\SiteSetting::get('hero_main_image', 'https://placehold.co/800x400?text=Hero+Principal') }}" alt="Hero Principal" class="w-full h-full object-cover">
+                <img id="preview-hero-main" src="{{ \App\Models\SiteSetting::get('hero_main_image', asset('images/upload-placeholder.svg')) }}" alt="Hero Principal" class="w-full h-full object-cover">
             </div>
 
             <input type="file" name="hero_main_image" data-preview="preview-hero-main" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-vm-red file:text-white hover:file:bg-vm-red-dark file:cursor-pointer cursor-pointer">
@@ -84,7 +84,7 @@
                 </div>
                 
                 <div class="h-44 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shadow-2xs relative">
-                    <img id="preview-login-bg" src="{{ \App\Models\SiteSetting::get('login_background', 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1600&q=85') }}" alt="Fondo de Login" class="w-full h-full object-cover">
+                    <img id="preview-login-bg" src="{{ \App\Models\SiteSetting::get('login_background', asset('images/upload-placeholder.svg')) }}" alt="Fondo de Login" class="w-full h-full object-cover">
                 </div>
 
                 <input type="file" name="login_background" data-preview="preview-login-bg" accept="image/*" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-vm-red file:text-white hover:file:bg-vm-red-dark file:cursor-pointer cursor-pointer">

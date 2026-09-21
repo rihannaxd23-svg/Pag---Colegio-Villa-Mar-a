@@ -125,6 +125,11 @@ class ImageService
         // 3. Archivo en storage/app/public
         if (Storage::disk(self::DISK)->exists($path)) {
             $url = Storage::disk(self::DISK)->url($path);
+            // La URL del disco es relativa para no depender de APP_URL; convertirla
+            // al origen de la petición antes de entregarla a vistas y controladores.
+            if (str_starts_with($url, '/')) {
+                $url = asset(ltrim($url, '/'));
+            }
             if ($cacheBust) {
                 $mtime = Storage::disk(self::DISK)->lastModified($path);
                 $url .= (str_contains($url, '?') ? '&' : '?') . 'v=' . $mtime;
