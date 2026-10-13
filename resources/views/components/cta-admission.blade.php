@@ -12,8 +12,6 @@
         $ctaTitleSmall = $siteSettings['cta_admission_title_small']->value ?? 'FORMA PARTE DE';
         $ctaTitleBig   = $siteSettings['cta_admission_title_big']->value ?? 'VILLA MARÍA';
         $ctaDesc       = $siteSettings['cta_admission_description']->value ?? 'Garantiza una educación de primer nivel con formación bilingüe, excelencia científica STEAM, valores éticos y acompañamiento personalizado. Vacantes limitadas por aula.';
-        $ctaBtn1Text   = $siteSettings['cta_admission_btn1_text']->value ?? 'Iniciar Postulación Online';
-        $ctaBtn1Url    = $siteSettings['cta_admission_btn1_url']->value ?? route('admissions');
         $ctaBtn2Text   = $siteSettings['cta_admission_btn2_text']->value ?? 'Agendar Visita Guiada';
         $ctaBtn2Url    = $siteSettings['cta_admission_btn2_url']->value ?? route('contact');
     @endphp
@@ -29,9 +27,9 @@
 
             <h2 class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase tracking-tight leading-[0.9]">
                 @if($ctaTitleSmall)
-                <span class="block text-white/80 font-light text-2xl sm:text-4xl lg:text-5xl mb-2 drop-shadow-md">{{ $ctaTitleSmall }}</span>
+                <span class="campus-section-title block text-white/80 font-light text-2xl sm:text-4xl lg:text-5xl mb-2 drop-shadow-md">{{ $ctaTitleSmall }}</span>
                 @endif
-                <span class="block text-white drop-shadow-[0_10px_28px_rgba(6,17,66,0.55)]">{{ $ctaTitleBig }}</span>
+                <span class="campus-section-title block text-white drop-shadow-[0_10px_28px_rgba(6,17,66,0.55)]">{{ $ctaTitleBig }}</span>
             </h2>
 
             @if($ctaDesc)
@@ -41,11 +39,6 @@
             @endif
 
             <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-5 pt-4">
-                @if($ctaBtn1Text)
-                <a href="{{ $ctaBtn1Url }}" class="px-6 sm:px-10 py-3.5 sm:py-4 rounded-xl bg-white hover:bg-slate-100 text-vm-red font-black text-xs sm:text-sm uppercase tracking-widest transition-all transform hover:-translate-y-0.5 shadow-xl text-center">
-                    {{ $ctaBtn1Text }}
-                </a>
-                @endif
                 @if($ctaBtn2Text)
                 <a href="{{ $ctaBtn2Url }}" class="px-6 sm:px-10 py-3.5 sm:py-4 rounded-xl bg-vm-blue-dark hover:bg-vm-blue text-white font-bold text-xs sm:text-sm uppercase tracking-wider transition-all border border-white/30 text-center shadow-lg shadow-vm-blue-dark/30">
                     {{ $ctaBtn2Text }}

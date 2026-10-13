@@ -15,7 +15,7 @@
             </div>
 
             <div class="space-y-1.5">
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Cargo / Especialidad</label>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Cargo</label>
                 <input type="text" name="position" value="{{ old('position') }}" required placeholder="Ej: Directora General / Docente de Matemáticas" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-vm-red focus:bg-white transition-all">
             </div>
 
@@ -27,7 +27,6 @@
                     <option value="inicial" {{ old('type') === 'inicial' ? 'selected' : '' }}>Nivel Inicial</option>
                     <option value="primaria" {{ old('type', 'primaria') === 'primaria' ? 'selected' : '' }}>Nivel Primaria</option>
                     <option value="secundaria" {{ old('type') === 'secundaria' ? 'selected' : '' }}>Nivel Secundaria</option>
-                    <option value="especialidad" {{ old('type') === 'especialidad' ? 'selected' : '' }}>Especialidad / Deportes</option>
                 </select>
             </div>
 

@@ -111,6 +111,124 @@ body {
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/*
+ * Identidad responsive.
+ * El archivo institucional contiene escudo + texto; este marco conserva
+ * únicamente el escudo y evita que la imagen crezca por el zoom o DPI.
+ */
+.vm-brand-lockup {
+    min-width: 0;
+}
+
+.vm-brand-logo {
+    position: relative;
+    display: block;
+    flex: 0 0 auto;
+    width: 50px;
+    height: 56px;
+    overflow: hidden;
+}
+
+.vm-brand-logo__image {
+    position: absolute;
+    top: -24px;
+    left: -4px;
+    width: 105px;
+    height: 105px;
+    max-width: none !important;
+    object-fit: contain;
+}
+
+.vm-brand-logo--chat {
+    width: 42px;
+    height: 50px;
+}
+
+.vm-brand-logo--chat .vm-brand-logo__image {
+    top: -22px;
+    left: -9px;
+    width: 98px;
+    height: 98px;
+}
+
+.vm-brand-logo--login {
+    width: 64px;
+    height: 72px;
+}
+
+.vm-brand-logo--login .vm-brand-logo__image {
+    top: -31px;
+    left: -5px;
+    width: 135px;
+    height: 135px;
+}
+
+.vm-brand-copy {
+    min-width: 0;
+}
+
+.vm-brand-title {
+    overflow: hidden;
+    max-width: min(19rem, 48vw);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+    #main-navbar .nav-inner {
+        height: 4.5rem;
+        gap: .5rem;
+    }
+
+    .vm-brand-lockup {
+        gap: .55rem !important;
+    }
+
+    .vm-brand-logo:not(.vm-brand-logo--chat) {
+        width: 42px;
+        height: 48px;
+    }
+
+    .vm-brand-logo:not(.vm-brand-logo--chat) .vm-brand-logo__image {
+        top: -20px;
+        left: -3px;
+        width: 90px;
+        height: 90px;
+    }
+
+    .vm-brand-logo--login {
+        width: 54px;
+        height: 61px;
+    }
+
+    .vm-brand-logo--login .vm-brand-logo__image {
+        top: -26px;
+        left: -4px;
+        width: 114px;
+        height: 114px;
+    }
+
+    .vm-brand-title {
+        max-width: calc(100vw - 8.75rem);
+        font-size: clamp(.95rem, 4.7vw, 1.125rem) !important;
+    }
+
+    .vm-brand-subtitle {
+        font-size: .625rem !important;
+        letter-spacing: .025em !important;
+    }
+}
+
+@media (max-width: 374px) {
+    .vm-brand-subtitle {
+        display: none;
+    }
+
+    #main-navbar > div:first-child {
+        font-size: .625rem;
+    }
+}
+
 #main-navbar .nav-inner {
     transition: height 0.3s cubic-bezier(0.16, 1, 0.3, 1), padding 0.3s ease;
 }
@@ -1347,6 +1465,38 @@ main > section.vm-home-soft-red.vm-pattern-news::after {
 
 .vm-card:hover img {
     transform: scale(1.055);
+}
+
+/* Borde animado exclusivo para las tarjetas de la plana docente. */
+.teacher-profile-card {
+    border: 2px solid transparent !important;
+    background-image:
+        linear-gradient(#ffffff, #ffffff),
+        linear-gradient(105deg, #ed1c24 0%, #ffb7ba 20%, #ffffff 36%, #0a1b63 54%, #b9c8ef 72%, #ed1c24 100%) !important;
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    background-size: 100% 100%, 260% 100%;
+    box-shadow:
+        0 1px 2px rgba(10, 27, 99, 0.05),
+        0 18px 42px -30px rgba(10, 27, 99, 0.42),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.72);
+    animation: vmTeacherBorderFlow 7s linear infinite;
+}
+
+.teacher-profile-card:hover {
+    border-color: transparent !important;
+    box-shadow:
+        0 10px 22px -18px rgba(10, 27, 99, 0.52),
+        0 28px 68px -38px rgba(237, 28, 36, 0.5),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+
+@keyframes vmTeacherBorderFlow {
+    to { background-position: 0 0, 260% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .teacher-profile-card { animation: none; }
 }
 
 .vm-magnetic-action {

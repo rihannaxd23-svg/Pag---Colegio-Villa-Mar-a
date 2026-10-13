@@ -144,11 +144,9 @@ class HomeController extends Controller
         $pilar3Description   = SiteSetting::get('pilar_3_description', 'Laboratorios equipados con robótica educativa, ciencias aplicadas y competencias digitales desde los primeros grados de formación escolar.');
         $pilar3Link          = SiteSetting::get('pilar_3_link_text', 'Innovación Activa');
 
-        // 3. Sección Academia (Tarjetas Presencial / Virtual)
+        // 3. Sección Academia (Modalidad presencial)
         $academiaPresencialTitle    = SiteSetting::get('academia_presencial_title', 'Presencial');
         $academiaPresencialSubtitle = SiteSetting::get('academia_presencial_subtitle', 'En nuestras sedes');
-        $academiaVirtualTitle       = SiteSetting::get('academia_virtual_title', 'Virtual');
-        $academiaVirtualSubtitle    = SiteSetting::get('academia_virtual_subtitle', 'Plataforma en vivo');
 
         return view('welcome', compact(
             'levels',
@@ -207,9 +205,7 @@ class HomeController extends Controller
             'pilar3Description',
             'pilar3Link',
             'academiaPresencialTitle',
-            'academiaPresencialSubtitle',
-            'academiaVirtualTitle',
-            'academiaVirtualSubtitle'
+            'academiaPresencialSubtitle'
         ));
     }
 
@@ -238,7 +234,7 @@ class HomeController extends Controller
         $type = $request->get('type', 'all');
 
         $query = Teacher::where('is_active', true)->orderBy('order');
-        if ($type !== 'all' && in_array($type, ['directiva', 'estimulacion', 'inicial', 'primaria', 'secundaria', 'especialidad'])) {
+        if ($type !== 'all' && in_array($type, ['directiva', 'estimulacion', 'inicial', 'primaria', 'secundaria'])) {
             $query->where('type', $type);
         }
 
@@ -251,7 +247,6 @@ class HomeController extends Controller
             'inicial'      => Teacher::where('is_active', true)->where('type', 'inicial')->count(),
             'primaria'     => Teacher::where('is_active', true)->where('type', 'primaria')->count(),
             'secundaria'   => Teacher::where('is_active', true)->where('type', 'secundaria')->count(),
-            'especialidad' => Teacher::where('is_active', true)->where('type', 'especialidad')->count(),
         ];
 
         return view('public.teachers', compact('settings', 'teachers', 'counts', 'type', 'bannerImage'));

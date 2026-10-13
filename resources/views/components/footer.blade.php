@@ -26,22 +26,30 @@
                     $creditsText     = $siteSettings['footer_credits_text']->value ?? 'Plataforma web institucional desarrollada con Laravel 12 & Tailwind CSS';
                     $col1Links = is_array($col1Links) ? $col1Links : [];
                     $col2Links = is_array($col2Links) ? $col2Links : [];
+                    $socialLinks = collect([
+                        ['label' => 'Facebook',  'short' => 'f',  'url' => $siteSettings['facebook_url']->value ?? '',  'active' => (bool) ($siteSettings['facebook_active']->value ?? false)],
+                        ['label' => 'Instagram', 'short' => '◎',  'url' => $siteSettings['instagram_url']->value ?? '', 'active' => (bool) ($siteSettings['instagram_active']->value ?? false)],
+                        ['label' => 'YouTube',   'short' => '▶',  'url' => $siteSettings['youtube_url']->value ?? '',   'active' => (bool) ($siteSettings['youtube_active']->value ?? false)],
+                        ['label' => 'TikTok',    'short' => '♪',  'url' => $siteSettings['tiktok_url']->value ?? '',    'active' => (bool) ($siteSettings['tiktok_active']->value ?? false)],
+                        ['label' => 'WhatsApp',  'short' => '◔',  'url' => $siteSettings['whatsapp_url']->value ?? '',  'active' => (bool) ($siteSettings['whatsapp_active']->value ?? false)],
+                    ])->filter(fn ($social) => $social['active'] && filled($social['url']));
                 @endphp
-                <div class="flex items-center gap-3">
+                <div class="vm-brand-lockup flex items-center gap-3">
                     @if($footerLogoUrl)
-                        <span class="relative block shrink-0 overflow-hidden" style="width:50px; height:56px;">
+                        <span class="vm-brand-logo">
                             <img src="{{ $footerLogoUrl }}"
                                  alt="Escudo {{ $schoolName }}"
-                                 style="position:absolute; width:105px; height:105px; max-width:none; left:-4px; top:-24px; object-fit:contain;">
+                                 width="105" height="105"
+                                 class="vm-brand-logo__image">
                         </span>
                     @else
                         <div class="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-vm-red font-black text-xl shadow-md">
                             VM
                         </div>
                     @endif
-                    <div>
-                        <h3 class="font-black text-2xl tracking-tight text-white">{{ $schoolName }}</h3>
-                        <p class="text-xs text-white/70 font-bold uppercase tracking-widest">{{ $footerTagline }}</p>
+                    <div class="vm-brand-copy">
+                        <h3 class="font-black text-xl sm:text-2xl tracking-tight text-white leading-tight">{{ $schoolName }}</h3>
+                        <p class="text-[11px] sm:text-xs text-white/70 font-bold uppercase tracking-widest">{{ $footerTagline }}</p>
                     </div>
                 </div>
                 <p class="text-white/80 text-sm leading-relaxed max-w-sm">
@@ -57,6 +65,16 @@
                     <span class="text-xs text-white/60 font-medium">{{ $footerLoc }}</span>
                     @endif
                 </div>
+                @if($socialLinks->isNotEmpty())
+                <div class="flex flex-wrap items-center gap-2 pt-1" aria-label="Redes sociales oficiales">
+                    @foreach($socialLinks as $social)
+                        <a href="{{ $social['url'] }}" target="_blank" rel="noopener noreferrer" title="Visitar {{ $social['label'] }}" class="inline-flex h-9 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 text-xs font-bold text-white transition-all hover:-translate-y-0.5 hover:border-white/50 hover:bg-white hover:text-vm-red">
+                            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-white/20 text-sm leading-none">{{ $social['short'] }}</span>
+                            <span>{{ $social['label'] }}</span>
+                        </a>
+                    @endforeach
+                </div>
+                @endif
             </div>
 
             <!-- Columna 2: Institución (dinámica) -->

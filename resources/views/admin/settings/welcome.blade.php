@@ -29,7 +29,7 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-vm-red"></span>
                 Fotografía de la Directora
             </h3>
-            <p class="text-xs text-slate-500 mt-1">Formato retrato/cuadrado, fondo neutro. La foto anterior se reemplaza automáticamente en Storage.</p>
+            <p class="text-xs text-slate-500 mt-1">Usa una foto vertical o cuadrada con fondo neutro. Al subir una nueva, reemplazará la anterior.</p>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-6 items-start">
@@ -62,7 +62,7 @@
                        class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-vm-red file:text-white hover:file:bg-vm-red-dark file:cursor-pointer cursor-pointer">
                 <p class="text-[11px] text-slate-400">JPG, PNG o WEBP — máx. 3 MB. Recomendado: formato retrato (ej. 400×500 px).</p>
                 @if($photoVal)
-                    <p class="text-[11px] text-emerald-600 font-semibold">✓ Foto actual cargada — al subir una nueva, la anterior se elimina de Storage automáticamente.</p>
+                    <p class="text-[11px] text-emerald-600 font-semibold">✓ Foto actual cargada. Al subir una nueva, la anterior se reemplazará automáticamente.</p>
                 @endif
             </div>
         </div>

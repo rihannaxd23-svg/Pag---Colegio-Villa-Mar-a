@@ -41,9 +41,9 @@
          style="position:absolute; right:0; bottom:calc(100% + .75rem); width:min(21rem, calc(100vw - 2rem)); max-height:calc(100vh - 7rem); max-height:calc(100dvh - 7rem); box-shadow:0 20px 45px rgba(15,23,42,.22);">
         <div class="px-5 py-4 text-white" style="background:#b00e14; border-bottom:3px solid #ed1c24;">
             <div class="flex items-center gap-3">
-                <span class="relative block shrink-0 overflow-hidden" style="width:42px; height:50px;" aria-label="Escudo Colegio Villa María">
+                <span class="vm-brand-logo vm-brand-logo--chat" aria-label="Escudo Colegio Villa María">
                     <img src="{{ asset('images/logo-villamaria.png') }}" alt="Escudo Colegio Villa María"
-                         style="position:absolute; width:98px; height:98px; max-width:none; left:-9px; top:-22px; object-fit:contain;">
+                         width="98" height="98" class="vm-brand-logo__image">
                 </span>
                 <div>
                     <p class="text-sm font-extrabold">Colegio Villa María</p>

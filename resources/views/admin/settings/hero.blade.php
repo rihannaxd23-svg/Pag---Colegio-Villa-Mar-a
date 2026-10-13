@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'Hero de Inicio')
-@section('header', 'Hero de Inicio — Textos, Estadísticas y Franjas')
+@section('title', 'Portada de inicio')
+@section('header', 'Textos e imágenes de la portada de inicio')
 
 @section('content')
 <form method="POST" action="{{ route('admin.settings.hero.update') }}" enctype="multipart/form-data" class="space-y-8">
@@ -28,12 +28,12 @@
             <div>
                 <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-vm-red"></span>
-                    Fotografías del Carrusel de Portada (Hero Slider)
+                    Fotos que se muestran en la portada
                 </h3>
                 <p class="text-xs text-slate-500 mt-1">Imágenes que rotan automáticamente en la portada principal. Administra el orden, títulos y visibilidad.</p>
             </div>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
-                {{ $heroSlides->count() }} Fotografías en el Slider
+                {{ $heroSlides->count() }} fotos en la portada
             </span>
         </div>
 
@@ -93,7 +93,7 @@
             @endforelse
         </div>
 
-        {{-- Subir nueva fotografía al Hero --}}
+        {{-- Subir nueva foto a la portada --}}
         <div class="p-5 rounded-xl border border-dashed border-slate-300 bg-slate-50 space-y-4">
             <h4 class="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                 <svg class="w-4 h-4 text-vm-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
@@ -132,7 +132,7 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-vm-red"></span>
                 Badge Superior Flotante
             </h3>
-            <p class="text-xs text-slate-500 mt-1">Texto en cápsula editorial ubicado en la parte superior del Hero.</p>
+            <p class="text-xs text-slate-500 mt-1">Texto pequeño que aparece en la parte superior de la portada.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -251,7 +251,7 @@
         <div>
             <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-vm-red"></span>
-                Estadísticas de Impacto (Franja Inferior del Hero)
+                Datos destacados de la portada
             </h3>
             <p class="text-xs text-slate-500 mt-1">Cifras que validan la trayectoria y excelencia institucional.</p>
         </div>
@@ -605,17 +605,17 @@
         </div>
     </div>
 
-    {{-- 9. SECCIÓN: Tarjetas de Academia en Portada (Presencial & Virtual) --}}
+    {{-- 9. SECCIÓN: Tarjeta de Academia en Portada --}}
     <div class="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 space-y-6 shadow-xs">
         <div>
             <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-vm-blue"></span>
-                Sección: Tarjetas de Academia en Portada
+                Sección de Academia en la portada
             </h3>
-            <p class="text-xs text-slate-500 mt-1">Configura los títulos y subtítulos de las dos modalidades de la sección Academia en la página de inicio.</p>
+            <p class="text-xs text-slate-500 mt-1">Configura el título y el texto de la modalidad presencial que aparece en la página de inicio.</p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 gap-6">
             {{-- Modalidad Presencial --}}
             <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
                 <span class="text-xs font-bold text-vm-red uppercase tracking-wider flex items-center gap-2">
@@ -641,30 +641,6 @@
                 </div>
             </div>
 
-            {{-- Modalidad Virtual --}}
-            <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
-                <span class="text-xs font-bold text-vm-blue uppercase tracking-wider flex items-center gap-2">
-                    <x-heroicon-o-computer-desktop class="w-4 h-4 text-vm-blue inline mr-1" /> Modalidad Virtual
-                </span>
-                <div class="space-y-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Título</label>
-                        <input type="text"
-                               name="academia_virtual_title"
-                               value="{{ old('academia_virtual_title', $settings['academia_virtual_title']->value ?? 'Virtual') }}"
-                               class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-vm-red"
-                               placeholder="Ej: Virtual">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Subtítulo</label>
-                        <input type="text"
-                               name="academia_virtual_subtitle"
-                               value="{{ old('academia_virtual_subtitle', $settings['academia_virtual_subtitle']->value ?? 'Plataforma en vivo') }}"
-                               class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-vm-red"
-                               placeholder="Ej: Plataforma en vivo">
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 

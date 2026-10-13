@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'Banner CTA de Admisión')
-@section('header', 'Banner de Llamado a la Acción (CTA de Admisión)')
+@section('title', 'Banner de admisión')
+@section('header', 'Banner para invitar a postular')
 
 @section('content')
 <form method="POST" action="{{ route('admin.settings.cta.update') }}" class="space-y-8">
@@ -60,33 +60,16 @@
         <div>
             <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-vm-blue"></span>
-                Botones de Llamado a la Acción (Enlaces)
+                Botón del banner
             </h3>
-            <p class="text-xs text-slate-500 mt-1">Configura las etiquetas y destinos de los dos botones disponibles en el banner.</p>
+            <p class="text-xs text-slate-500 mt-1">Configura el texto y la página que abrirá el botón para agendar una visita.</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Botón 1 -->
-            <div class="p-5 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-4">
-                <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-vm-red"></span>
-                    Botón Principal (Destacado)
-                </h4>
-                <div class="space-y-2">
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Texto del Botón</label>
-                    <input type="text" name="cta_admission_btn1_text" value="{{ old('cta_admission_btn1_text', $settings['cta_admission_btn1_text']->value ?? 'Iniciar Postulación Online') }}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-vm-red bg-white" placeholder="Ej: Iniciar Postulación Online">
-                </div>
-                <div class="space-y-2">
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Enlace del Botón</label>
-                    <input type="text" name="cta_admission_btn1_url" value="{{ old('cta_admission_btn1_url', $settings['cta_admission_btn1_url']->value ?? '/admision') }}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-vm-red bg-white font-mono text-xs" placeholder="Ej: /admision">
-                </div>
-            </div>
-
-            <!-- Botón 2 -->
+        <div class="max-w-3xl">
             <div class="p-5 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-4">
                 <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-slate-600"></span>
-                    Botón Secundario (Borde Blanco)
+                    Botón para agendar una visita
                 </h4>
                 <div class="space-y-2">
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Texto del Botón</label>
@@ -106,7 +89,7 @@
             Cancelar
         </a>
         <button type="submit" class="px-8 py-3 rounded-xl bg-vm-red hover:bg-vm-red-dark text-white text-sm font-black uppercase tracking-wider transition-all shadow-md cursor-pointer">
-            Guardar Banner CTA
+            Guardar banner de admisión
         </button>
     </div>
 </form>

@@ -1,7 +1,7 @@
 ﻿@extends('layouts.admin')
 
-@section('title', 'Dashboard')
-@section('header', 'Panel General y Métricas')
+@section('title', 'Inicio del panel')
+@section('header', 'Resumen del colegio')
 
 @section('content')
 <div class="space-y-8">
@@ -49,7 +49,7 @@
             <div class="space-y-1">
                 <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Sedes Activas</p>
                 <h3 class="text-3xl font-black text-slate-900">{{ $metrics['active_campuses'] }}</h3>
-                <p class="text-xs text-slate-500">Campuses registrados</p>
+                <p class="text-xs text-slate-500">Sedes registradas</p>
             </div>
             <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -61,7 +61,7 @@
     <div class="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-xs">
         <h3 class="text-base font-bold text-slate-900 mb-5 flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-vm-red"></span>
-            Accesos Directos de Administración
+            Accesos rápidos
         </h3>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 text-xs">
             <a href="{{ route('admin.settings.identity') }}" class="flex flex-col items-center justify-center p-4 rounded-xl bg-slate-50 hover:bg-slate-100 hover:border-slate-300 border border-slate-200/80 transition-all text-slate-700 hover:text-vm-red text-center gap-2 font-medium">

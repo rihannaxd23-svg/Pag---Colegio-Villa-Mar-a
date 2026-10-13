@@ -46,8 +46,12 @@
             overflow: hidden;
             padding: 1.5rem;
             color: #fff;
-            background: radial-gradient(circle at 50% 42%, rgba(237, 28, 36, .18), transparent 35%),
+            background: radial-gradient(circle at 18% 22%, rgba(70, 117, 255, .12), transparent 24%),
+                        radial-gradient(circle at 82% 76%, rgba(237, 28, 36, .11), transparent 24%),
+                        radial-gradient(circle at 50% 42%, rgba(237, 28, 36, .18), transparent 35%),
                         linear-gradient(145deg, #061142 0%, #0a1b63 58%, #071344 100%);
+            background-size: 130% 130%, 130% 130%, 100% 100%, 170% 170%;
+            animation: vmLoaderBackground 12s ease-in-out infinite alternate;
         }
         #vm-preloader::before {
             content: '';
@@ -58,6 +62,7 @@
             background-size: 28px 28px;
             mask-image: radial-gradient(circle at center, #000 15%, transparent 75%);
             pointer-events: none;
+            animation: vmLoaderStars 14s linear infinite;
         }
         #vm-preloader::after {
             content: '';
@@ -66,19 +71,38 @@
             aspect-ratio: 1;
             border: 1px solid rgba(255, 255, 255, .10);
             border-radius: 50%;
-            box-shadow: 0 0 0 90px rgba(255, 255, 255, .025), 0 0 0 180px rgba(255, 255, 255, .018);
+            box-shadow: 0 0 0 90px rgba(255, 255, 255, .025), 0 0 0 180px rgba(255, 255, 255, .018), 0 0 90px rgba(94, 135, 255, .10);
             pointer-events: none;
+            animation: vmLoaderOrbit 15s ease-in-out infinite;
         }
         .vm-loader-content {
             position: relative;
             z-index: 1;
+            isolation: isolate;
             display: flex;
             flex-direction: column;
             align-items: center;
             width: min(100%, 470px);
             text-align: center;
         }
+        .vm-loader-content::before {
+            content: '';
+            position: absolute;
+            z-index: -1;
+            top: 52px;
+            left: 50%;
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(237, 28, 36, .16) 0%, rgba(89, 122, 255, .12) 28%, transparent 68%);
+            transform: translateX(-50%);
+            filter: blur(3px);
+            animation: vmLoaderHalo 5.5s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
         .vm-loader-badge {
+            position: relative;
+            overflow: hidden;
             margin-bottom: 1.65rem;
             padding: .42rem .85rem;
             border: 1px solid rgba(255, 255, 255, .22);
@@ -88,9 +112,21 @@
             font-size: .64rem;
             font-weight: 800;
             letter-spacing: .23em;
+            box-shadow: inset 0 1px rgba(255, 255, 255, .16), 0 8px 22px rgba(0, 0, 0, .12);
+            animation: vmLoaderBadgePulse 3.6s ease-in-out infinite;
+        }
+        .vm-loader-badge::after {
+            content: '';
+            position: absolute;
+            inset: -50% auto -50% -36%;
+            width: 28%;
+            transform: skewX(-22deg);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .42), transparent);
+            animation: vmLoaderBadgeSweep 4.8s ease-in-out infinite;
         }
         .vm-loader-mark {
             position: relative;
+            isolation: isolate;
             display: grid;
             place-items: center;
             width: 154px;
@@ -101,40 +137,72 @@
             background: linear-gradient(145deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04));
             box-shadow: 0 24px 60px rgba(0, 0, 0, .22), inset 0 1px rgba(255, 255, 255, .18);
             transform: rotate(-4deg);
+            animation: vmLoaderMarkFloat 4.8s ease-in-out infinite;
+        }
+        .vm-loader-mark::before {
+            content: '';
+            position: absolute;
+            inset: -14px;
+            z-index: -1;
+            padding: 2px;
+            border-radius: 49px;
+            background: conic-gradient(from 0deg, transparent 0 18%, rgba(255, 105, 112, .9) 25%, transparent 33% 56%, rgba(113, 157, 255, .88) 64%, transparent 72%);
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            filter: drop-shadow(0 0 8px rgba(237, 28, 36, .25));
+            animation: vmLoaderMarkOrbit 7s linear infinite;
+            pointer-events: none;
         }
         .vm-loader-mark::after {
             content: '';
             position: absolute;
-            inset: -9px;
-            border: 1px solid rgba(237, 28, 36, .42);
-            border-radius: 43px;
-            transform: rotate(8deg);
+            inset: -7px;
+            border: 1px solid rgba(237, 28, 36, .3);
+            border-radius: 41px;
+            box-shadow: 0 0 18px rgba(237, 28, 36, .12);
             pointer-events: none;
+            animation: vmLoaderFrameBreath 4.8s ease-in-out infinite;
         }
         .vm-loader-shield {
             position: relative;
             display: block;
-            width: 112px;
-            height: 132px;
+            width: 104px;
+            height: 120px;
             overflow: hidden;
             transform: rotate(4deg);
+            animation: vmLoaderShieldBreathe 3.6s ease-in-out infinite;
         }
         .vm-loader-shield img {
-            position: absolute;
-            top: -54px;
-            left: -18px;
-            width: 245px;
-            height: 245px;
-            max-width: none;
+            display: block;
+            width: 100%;
+            height: 100%;
             object-fit: contain;
             filter: drop-shadow(0 7px 12px rgba(0, 0, 0, .20));
+        }
+        .vm-loader-shield::after {
+            content: '';
+            position: absolute;
+            z-index: 2;
+            top: -24%;
+            bottom: -24%;
+            left: -75%;
+            width: 34%;
+            transform: skewX(-20deg);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .52), transparent);
+            mix-blend-mode: screen;
+            animation: vmLoaderShieldSweep 4s ease-in-out infinite;
+            pointer-events: none;
         }
         .vm-loader-rule {
             width: 34px;
             height: 3px;
             margin-bottom: 1.1rem;
             border-radius: 999px;
-            background: #ed1c24;
+            background: linear-gradient(90deg, #ed1c24, #ff9ca1, #ed1c24);
+            background-size: 200% 100%;
+            box-shadow: 0 0 12px rgba(237, 28, 36, .5);
+            animation: vmLoaderRuleGlow 2.8s ease-in-out infinite;
         }
         .vm-loader-title {
             margin: 0;
@@ -142,6 +210,13 @@
             font-weight: 900;
             line-height: 1.12;
             letter-spacing: -.035em;
+            text-shadow: 0 6px 28px rgba(0, 0, 0, .2);
+            background: linear-gradient(105deg, #fff 22%, #ffd4d6 50%, #fff 76%);
+            background-size: 220% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: vmLoaderTitleSheen 6s ease-in-out infinite;
         }
         .vm-loader-subtitle {
             margin: .65rem 0 0;
@@ -152,25 +227,117 @@
             text-transform: uppercase;
         }
         .vm-loader-progress {
+            position: relative;
             width: min(100%, 250px);
             height: 4px;
             margin-top: 2rem;
             overflow: hidden;
             border-radius: 999px;
             background: rgba(255, 255, 255, .20);
+            box-shadow: inset 0 1px 1px rgba(0, 0, 0, .18), 0 0 20px rgba(96, 165, 250, .12);
+        }
+        .vm-loader-progress::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 56px;
+            left: -70px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7), transparent);
+            transform: skewX(-20deg);
+            animation: vmLoaderProgressSweep 2.4s ease-in-out infinite;
         }
         #preloader-bar {
+            position: relative;
             width: 100%;
             height: 100%;
             border-radius: inherit;
             background: linear-gradient(90deg, #ed1c24, #ff7a80);
             transform-origin: left center;
+            box-shadow: 0 0 14px rgba(255, 122, 128, .7);
+        }
+        #preloader-bar::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: 0;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ffd4d6;
+            box-shadow: 0 0 7px #fff, 0 0 15px rgba(255, 86, 95, .95);
+            transform: translate(45%, -50%);
+            animation: vmLoaderProgressDot 1.4s ease-in-out infinite;
         }
         .vm-loader-caption {
             margin: .75rem 0 0;
             color: #aebce1;
             font-size: .68rem;
             letter-spacing: .06em;
+            animation: vmLoaderCaptionPulse 2.2s ease-in-out infinite;
+        }
+        @keyframes vmLoaderBackground {
+            from { background-position: 0% 0%, 100% 100%, center, 0% 50%; }
+            to { background-position: 20% 16%, 78% 82%, center, 100% 50%; }
+        }
+        @keyframes vmLoaderHalo {
+            from { transform: translateX(-50%) scale(.86); opacity: .55; }
+            to { transform: translateX(-50%) scale(1.1); opacity: 1; }
+        }
+        @keyframes vmLoaderBadgePulse {
+            0%, 100% { transform: translateY(0); border-color: rgba(255, 255, 255, .22); }
+            50% { transform: translateY(-2px); border-color: rgba(255, 185, 188, .42); }
+        }
+        @keyframes vmLoaderBadgeSweep {
+            0%, 50% { left: -36%; }
+            78%, 100% { left: 118%; }
+        }
+        @keyframes vmLoaderStars {
+            from { background-position: 0 0; }
+            to { background-position: 56px 56px; }
+        }
+        @keyframes vmLoaderOrbit {
+            0%, 100% { transform: scale(.96); opacity: .55; }
+            50% { transform: scale(1.04); opacity: .9; }
+        }
+        @keyframes vmLoaderMarkFloat {
+            0%, 100% { transform: translateY(0) rotate(-4deg); box-shadow: 0 24px 60px rgba(0, 0, 0, .22), inset 0 1px rgba(255, 255, 255, .18); }
+            50% { transform: translateY(-8px) rotate(-2deg); box-shadow: 0 31px 75px rgba(0, 0, 0, .31), inset 0 1px rgba(255, 255, 255, .25); }
+        }
+        @keyframes vmLoaderMarkOrbit { to { transform: rotate(360deg); } }
+        @keyframes vmLoaderFrameBreath {
+            0%, 100% { transform: scale(.98); opacity: .5; }
+            50% { transform: scale(1.03); opacity: .95; }
+        }
+        @keyframes vmLoaderShieldBreathe {
+            0%, 100% { transform: rotate(4deg) scale(1); }
+            50% { transform: rotate(4deg) scale(1.035); }
+        }
+        @keyframes vmLoaderShieldSweep {
+            0%, 48% { left: -75%; opacity: 0; }
+            58% { opacity: .8; }
+            82%, 100% { left: 145%; opacity: 0; }
+        }
+        @keyframes vmLoaderRuleGlow {
+            0%, 100% { background-position: 0% 50%; transform: scaleX(.88); opacity: .75; }
+            50% { background-position: 100% 50%; transform: scaleX(1.12); opacity: 1; }
+        }
+        @keyframes vmLoaderTitleSheen {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        @keyframes vmLoaderProgressSweep {
+            0%, 30% { left: -70px; opacity: 0; }
+            42% { opacity: .9; }
+            72%, 100% { left: calc(100% + 20px); opacity: 0; }
+        }
+        @keyframes vmLoaderProgressDot {
+            0%, 100% { transform: translate(45%, -50%) scale(.72); opacity: .65; }
+            50% { transform: translate(45%, -50%) scale(1.2); opacity: 1; }
+        }
+        @keyframes vmLoaderCaptionPulse {
+            0%, 100% { opacity: .62; }
+            50% { opacity: 1; }
         }
         @media (prefers-reduced-motion: reduce) {
             #vm-preloader { display: none !important; }
@@ -184,7 +351,7 @@
             <span class="vm-loader-badge">BIENVENIDOS A VILLA MARÍA</span>
             <div id="preloader-logo" class="vm-loader-mark">
                 <span class="vm-loader-shield">
-                    <img src="{{ asset('images/logo-villamaria.png') }}" alt="Escudo Colegio Villa María" width="245" height="245">
+                    <img src="{{ asset('images/escudo-villamaria.png') }}" alt="Escudo Colegio Villa María" width="195" height="210">
                 </span>
             </div>
             <div class="vm-loader-rule" aria-hidden="true"></div>

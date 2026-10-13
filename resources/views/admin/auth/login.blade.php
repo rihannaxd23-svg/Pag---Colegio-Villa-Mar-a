@@ -54,13 +54,16 @@
             </div>
 
             <!-- Esquina Superior Izquierda: Logo y Nombre de Marca -->
-            <div class="relative z-10 flex items-center gap-3.5">
-                <img src="{{ $loginLogoUrl }}"
-                     alt="Escudo Colegio Villa María"
-                     class="h-11 w-auto object-contain shrink-0">
+            <div class="relative z-10 flex items-center gap-4">
+                <span class="vm-brand-logo vm-brand-logo--login" aria-label="Escudo Colegio Villa María">
+                    <img src="{{ $loginLogoUrl }}"
+                         alt="Escudo Colegio Villa María"
+                         width="105" height="105"
+                         class="vm-brand-logo__image">
+                </span>
                 <div class="flex flex-col">
-                    <span class="font-black text-lg text-white leading-tight tracking-tight">Villa María</span>
-                    <span class="text-[10px] text-slate-300 uppercase tracking-widest font-mono">Colegio & Academia</span>
+                    <span class="font-black text-xl text-white leading-tight tracking-tight">Villa María</span>
+                    <span class="text-xs text-slate-300 uppercase tracking-widest font-mono">Colegio & Academia</span>
                 </div>
             </div>
 
@@ -87,13 +90,16 @@
             <div class="w-full max-w-[400px] space-y-8">
                 
                 <!-- Encabezado Móvil (Solo visible en pantallas pequeñas) -->
-                <div class="md:hidden flex items-center gap-3">
-                    <img src="{{ $loginLogoUrl }}"
-                         alt="Escudo Colegio Villa María"
-                         class="h-10 w-auto object-contain shrink-0">
+                <div class="md:hidden flex items-center gap-3.5">
+                    <span class="vm-brand-logo vm-brand-logo--login" aria-label="Escudo Colegio Villa María">
+                        <img src="{{ $loginLogoUrl }}"
+                             alt="Escudo Colegio Villa María"
+                             width="105" height="105"
+                             class="vm-brand-logo__image">
+                    </span>
                     <div>
-                        <span class="font-black text-base text-vm-red leading-tight block">Villa María</span>
-                        <span class="text-[10px] text-slate-500 uppercase tracking-widest font-mono">Panel Administrativo</span>
+                        <span class="font-black text-lg text-vm-red leading-tight block">Villa María</span>
+                        <span class="text-[11px] text-slate-500 uppercase tracking-widest font-mono">Panel Administrativo</span>
                     </div>
                 </div>
 

@@ -202,8 +202,6 @@ class SiteSettingController extends Controller
             // Academia
             'academia_presencial_title'    => ['nullable', 'string', 'max:100'],
             'academia_presencial_subtitle' => ['nullable', 'string', 'max:150'],
-            'academia_virtual_title'       => ['nullable', 'string', 'max:100'],
-            'academia_virtual_subtitle'    => ['nullable', 'string', 'max:150'],
             'new_hero_slide'               => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
             'new_hero_title'               => ['nullable', 'string', 'max:150'],
             'new_hero_order'               => ['nullable', 'integer'],
@@ -257,8 +255,6 @@ class SiteSettingController extends Controller
             // Academia
             'academia_presencial_title'    => ['academy', 'text', 'Academia Presencial (Título)'],
             'academia_presencial_subtitle' => ['academy', 'text', 'Academia Presencial (Subtítulo)'],
-            'academia_virtual_title'       => ['academy', 'text', 'Academia Virtual (Título)'],
-            'academia_virtual_subtitle'    => ['academy', 'text', 'Academia Virtual (Subtítulo)'],
         ];
 
         foreach ($textFields as $key => [$group, $type, $label]) {
@@ -644,8 +640,6 @@ class SiteSettingController extends Controller
             'cta_admission_title_small' => ['nullable', 'string', 'max:150'],
             'cta_admission_title_big'   => ['nullable', 'string', 'max:150'],
             'cta_admission_description' => ['nullable', 'string', 'max:1000'],
-            'cta_admission_btn1_text'   => ['nullable', 'string', 'max:100'],
-            'cta_admission_btn1_url'    => ['nullable', 'string', 'max:255'],
             'cta_admission_btn2_text'   => ['nullable', 'string', 'max:100'],
             'cta_admission_btn2_url'    => ['nullable', 'string', 'max:255'],
         ]);
@@ -655,8 +649,6 @@ class SiteSettingController extends Controller
             'cta_admission_title_small' => ['cta', 'text', 'Título Pequeño CTA Admisión'],
             'cta_admission_title_big'   => ['cta', 'text', 'Título Grande CTA Admisión'],
             'cta_admission_description' => ['cta', 'textarea', 'Descripción CTA Admisión'],
-            'cta_admission_btn1_text'   => ['cta', 'text', 'Botón 1 Texto CTA Admisión'],
-            'cta_admission_btn1_url'    => ['cta', 'text', 'Botón 1 Enlace CTA Admisión'],
             'cta_admission_btn2_text'   => ['cta', 'text', 'Botón 2 Texto CTA Admisión'],
             'cta_admission_btn2_url'    => ['cta', 'text', 'Botón 2 Enlace CTA Admisión'],
         ];

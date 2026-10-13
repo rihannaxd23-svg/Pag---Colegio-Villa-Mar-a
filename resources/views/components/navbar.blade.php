@@ -83,21 +83,22 @@
                     ];
                 }
             @endphp
-            <a href="{{ route('home') }}" class="flex items-center gap-3 group shrink-0">
+            <a href="{{ route('home') }}" class="vm-brand-lockup flex items-center gap-3 group shrink-0">
                 @if($navLogoUrl)
-                    <span class="relative block shrink-0 overflow-hidden group-hover:scale-105 transition-transform duration-200" style="width:50px; height:56px;">
+                    <span class="vm-brand-logo group-hover:scale-105 transition-transform duration-200">
                         <img src="{{ $navLogoUrl }}"
                              alt="Escudo {{ $schoolName }}"
-                             style="position:absolute; width:105px; height:105px; max-width:none; left:-4px; top:-24px; object-fit:contain;">
+                             width="105" height="105"
+                             class="vm-brand-logo__image">
                     </span>
                 @else
                     <div class="w-12 h-12 rounded-xl bg-vm-red flex items-center justify-center text-white font-black text-xl shadow-md group-hover:scale-105 transition-transform duration-200 border-2 border-red-700">
                         VM
                     </div>
                 @endif
-                <div class="flex flex-col">
-                    <span class="font-black text-xl text-slate-900 group-hover:text-vm-red transition-colors leading-tight tracking-tight">{{ $schoolName }}</span>
-                    <span class="text-[11px] text-slate-500 font-medium tracking-wide">Colegio &amp; Academia</span>
+                <div class="vm-brand-copy flex flex-col">
+                    <span class="vm-brand-title font-black text-xl text-slate-900 group-hover:text-vm-red transition-colors leading-tight tracking-tight">{{ $schoolName }}</span>
+                    <span class="vm-brand-subtitle text-[11px] text-slate-500 font-medium tracking-wide">Colegio &amp; Academia</span>
                 </div>
             </a>
 

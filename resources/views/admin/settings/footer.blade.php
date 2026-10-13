@@ -1,7 +1,7 @@
 ﻿@extends('layouts.admin')
 
-@section('title', 'Configuración de Pie de Página')
-@section('header', 'Configuración del Pie de Página (Footer)')
+@section('title', 'Pie de página')
+@section('header', 'Información que aparece al final de la página')
 
 @section('content')
 <form method="POST" action="{{ route('admin.settings.footer.update') }}" id="footer-form" class="space-y-8">
@@ -13,7 +13,7 @@
         <div>
             <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-vm-red"></span>
-                Identidad y Presentación del Footer
+                Información principal del pie de página
             </h3>
             <p class="text-xs text-slate-500 mt-1">Personaliza los textos del bloque institucional que aparece en la primera columna del pie de página.</p>
         </div>
@@ -263,7 +263,7 @@
     <!-- BOTÓN GUARDAR -->
     <div class="flex justify-end pt-4">
         <button type="submit" class="px-8 py-4 rounded-xl bg-vm-red hover:bg-vm-red-dark text-white font-black text-sm uppercase tracking-wider transition-all transform hover:-translate-y-0.5 shadow-lg shadow-vm-red/30 cursor-pointer">
-            Guardar Configuración del Footer
+            Guardar pie de página
         </button>
     </div>
 </form>

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'Banners de Subpáginas')
-@section('header', 'Banners de Cabecera de Subpáginas (100% Administrables)')
+@section('title', 'Portadas de otras páginas')
+@section('header', 'Imágenes de portada de cada página')
 
 @section('content')
 <form method="POST" action="{{ route('admin.settings.banners.update') }}" enctype="multipart/form-data" class="space-y-8">

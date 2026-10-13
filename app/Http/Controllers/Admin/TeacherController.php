@@ -15,7 +15,7 @@ class TeacherController extends Controller
     {
         $query = Teacher::query();
 
-        if ($request->filled('type')) {
+        if (in_array($request->type, ['directiva', 'estimulacion', 'inicial', 'primaria', 'secundaria'], true)) {
             $query->where('type', $request->type);
         }
 
@@ -34,7 +34,7 @@ class TeacherController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'position' => ['required', 'string', 'max:150'],
-            'type' => ['required', 'in:directiva,estimulacion,inicial,primaria,secundaria,especialidad'],
+            'type' => ['required', 'in:directiva,estimulacion,inicial,primaria,secundaria'],
             'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'bio' => ['nullable', 'string'],
             'email' => ['nullable', 'email', 'max:150'],
@@ -74,7 +74,7 @@ class TeacherController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'position' => ['required', 'string', 'max:150'],
-            'type' => ['required', 'in:directiva,estimulacion,inicial,primaria,secundaria,especialidad'],
+            'type' => ['required', 'in:directiva,estimulacion,inicial,primaria,secundaria'],
             'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'bio' => ['nullable', 'string'],
             'email' => ['nullable', 'email', 'max:150'],

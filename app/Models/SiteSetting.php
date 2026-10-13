@@ -95,12 +95,10 @@ class SiteSetting extends Model
             return \App\Services\ImageService::url($setting->value, $default);
         }
 
-        // Para text/textarea: si el valor es cadena vacía o solo espacios,
-        // retornamos null/$default para que el operador ?? en Blade active el fallback.
+        // Si el administrador deja un texto vacío, se respeta su decisión.
+        // El valor predeterminado solo se usa cuando la configuración no existe.
         if (in_array($setting->type, ['text', 'textarea'], true)) {
-            return (trim((string) ($setting->value ?? '')) !== '')
-                ? $setting->value
-                : $default;
+            return $setting->value ?? $default;
         }
 
         return $setting->value ?? $default;

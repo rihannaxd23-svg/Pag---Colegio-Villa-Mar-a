@@ -97,7 +97,64 @@
                     </form>
                 </div>
             </div>
+
+            @php
+                $mapLocations = [
+                    [
+                        'label' => 'I.E.P. Villa María',
+                        'address' => '763W+36G, Barranca 15169, Perú',
+                        'title' => 'Sede Principal en Google Maps',
+                    ],
+                    [
+                        'label' => 'Colegio Villa María Barranca–Inicial',
+                        'address' => 'Pje. 4 N.º 37, Barranca 15169, Perú · 763V+MW',
+                        'title' => 'Sede Inicial en Google Maps',
+                    ],
+                ];
+            @endphp
+
+            @foreach($mapLocations as $mapIndex => $mapLocation)
+                @php
+                    $mapQuery = rawurlencode($mapLocation['label'] . ', ' . $mapLocation['address']);
+                @endphp
+                <div class="{{ $mapIndex === 0 ? 'mt-12 sm:mt-16' : 'mt-6' }} reveal">
+                    <div class="vm-card overflow-hidden">
+                        <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+                            <div>
+                                <span class="vm-section-label">Cómo llegar</span>
+                                <h3 class="mt-2 text-xl font-bold tracking-tight text-vm-red sm:text-2xl">{{ $mapLocation['title'] }}</h3>
+                                <p class="mt-1 text-xs leading-relaxed text-slate-500 sm:text-sm">{{ $mapLocation['label'] }} · {{ $mapLocation['address'] }}</p>
+                            </div>
+                            <span class="inline-flex items-center gap-2 self-start rounded-full bg-vm-red px-4 py-2 text-xs font-black uppercase tracking-wider text-white shadow-md shadow-vm-red/20 sm:self-center">
+                                <x-heroicon-o-map-pin class="h-4 w-4" />
+                                Toca el mapa para abrirlo
+                            </span>
+                        </div>
+
+                        <div class="group relative h-72 overflow-hidden bg-slate-100 sm:h-96 lg:h-[430px]">
+                            <iframe
+                                src="https://www.google.com/maps?q={{ $mapQuery }}&amp;output=embed"
+                                title="Mapa de {{ $mapLocation['label'] }}"
+                                class="h-full w-full border-0 transition duration-500 group-hover:scale-[1.015]"
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                tabindex="-1"
+                                aria-hidden="true"></iframe>
+
+                            <a href="https://www.google.com/maps/search/?api=1&amp;query={{ $mapQuery }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               aria-label="Abrir la ubicación de {{ $mapLocation['label'] }} en Google Maps"
+                               class="absolute inset-0 flex items-end justify-end p-4 focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-vm-red/70 sm:p-6">
+                                <span class="inline-flex items-center gap-2 rounded-xl bg-white/95 px-4 py-3 text-xs font-black uppercase tracking-wider text-vm-blue shadow-xl backdrop-blur-sm transition group-hover:-translate-y-1 group-hover:text-vm-red">
+                                    Abrir en Google Maps
+                                    <x-heroicon-o-arrow-top-right-on-square class="h-4 w-4" />
+                                </span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
         </div>
     </section>
 @endsection
-

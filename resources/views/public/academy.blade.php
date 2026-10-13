@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Academia Villa María — Prepárate para alcanzar tus metas')
 @section('content')
-    <x-breadcrumbs :items="['Academia Villa María' => '']" />
+    <x-breadcrumbs :items="['Academia Pre Villa' => '']" />
 
     @php
         $bannerSetting = $siteSettings['banner_academy']->value ?? ($settings['banner_academy']->value ?? null);
@@ -14,14 +14,10 @@
         $academyWhatsappNumber = preg_replace('/\D+/', '', (string) ($siteSettings['school_phone_secondary']->value ?? '51999888777'));
         $generalWhatsappText = rawurlencode('Hola, quiero más información sobre la Academia Villa María.');
         $rawPillars = $siteSettings['academy_pillars']->value ?? ($siteSettings['academy_pillars'] ?? null);
-        $academyPillars = is_array($rawPillars)
-            ? $rawPillars
-            : (json_decode($rawPillars ?? '[]', true) ?: [
-                ['icon' => 'book-open', 'icon_color' => 'vm-icon-red', 'title' => 'Material Exclusivo', 'desc' => 'Compendios teóricos y bancos de preguntas tipo admisión actualizados.'],
-                ['icon' => 'user-group', 'icon_color' => 'vm-icon-red', 'title' => 'Plana Docente Selecta', 'desc' => 'Profesores con experiencia en academias de Lima y universidades.'],
-                ['icon' => 'clipboard-document-check', 'icon_color' => 'vm-icon-blue', 'title' => 'Simulacros Semanales', 'desc' => 'Evaluaciones periódicas con ranking para medir tu progreso continuo.'],
-                ['icon' => 'computer-desktop', 'icon_color' => 'vm-icon-red', 'title' => 'Aula Virtual 24/7', 'desc' => 'Clases grabadas y asesorías personalizadas en vivo desde cualquier dispositivo.'],
-            ]);
+        $decodedPillars = is_array($rawPillars) ? $rawPillars : json_decode((string) $rawPillars, true);
+        $academyPillars = collect(is_array($decodedPillars) ? $decodedPillars : [])
+            ->filter(fn ($pillar) => filled(trim((string) ($pillar['title'] ?? ''))))
+            ->values();
     @endphp
 
     <!-- Hero Academia -->
@@ -78,6 +74,7 @@
         </div>
     </section>
 
+    @if($academyPillars->isNotEmpty())
     <!-- Beneficios / Pilares -->
     <section class="academy-soft-panel py-24 lg:py-32 text-slate-900 border-b border-vm-red/15 relative overflow-hidden">
         <div class="absolute left-0 top-0 h-full w-2 bg-vm-red pointer-events-none"></div>
@@ -132,6 +129,7 @@
             </div>
         </div>
     </section>
+    @endif
 
     <!-- Cursos -->
     <section id="cursos" class="academy-courses-panel py-24 lg:py-32 relative overflow-hidden">
